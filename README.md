@@ -12,4 +12,4 @@ The interface is available in English and Russian. Images are processed in your 
 По-русски
 Gaity-Midi превращает текст и изображения в рисунки из MIDI-нот. Загрузи PNG или JPG либо набери текст, посмотри результат в Piano Roll и скачай MIDI для секвенсора.
 
-Открыть Gaity-Midi →
+Открыть Gaity-Midi → [Открыть Gaity-Midi →](https://krator302-cmd.github.io/Gaity-Midi/)
