@@ -1,4 +1,4 @@
-# Gaity-Midi
+# Gaity-Midi Open Gaity-Midi / Открыть Gaity-Midi →
 
 **Turn text and images into editable MIDI.**
 
