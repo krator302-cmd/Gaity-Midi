@@ -1,4 +1,6 @@
-# Gaity-Midi Open Gaity-Midi / Открыть Gaity-Midi →
+# Gaity-Midi Open Gaity-Midi / 
+
+**[Open Gaity-Midi / Открыть Gaity-Midi →](https://krator302-cmd.github.io/Gaity-Midi/)**
 
 **Turn text and images into editable MIDI.**
 
