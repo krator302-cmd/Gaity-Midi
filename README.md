@@ -1,4 +1,4 @@
-# Gaity-Midi
+# Gaity-Midi. Image or Text to Midi
 
 **[Open Gaity-Midi / Открыть Gaity-Midi →](https://krator302-cmd.github.io/Gaity-Midi/)**
 
