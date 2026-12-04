@@ -60,6 +60,10 @@ button:hover:not(:disabled){filter:brightness(1.14)}
 #volume-value{min-width:40px}
 #tonal{max-width:min(100%,285px)}
 #roll-dice{font-size:18px;line-height:1;padding:8px 10px}
+#piano-keys{touch-action:none;cursor:pointer;display:block;width:100%;height:64px;object-fit:fill;margin-top:8px;border:1px solid #46565a;border-radius:4px}
+#video-format-dialog{color:inherit;background:#242a30;border:1px solid #52646d;border-radius:8px;padding:20px;max-width:calc(100% - 24px)}#video-format-dialog::backdrop{background:#0009}.video-format-actions{display:flex;flex-wrap:wrap;gap:8px}
+#note-glow{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.roll-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.roll-heading h2{margin:0;padding:0}.flow-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#c3d2d7;white-space:nowrap;cursor:pointer}.flow-toggle input{accent-color:var(--accent)}
 </style>
 <main><header><h1><img class="brand-mark" alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSI0IiBmaWxsPSIjMTQxZDIxIi8+PHBhdGggZmlsbD0iIzI5NDA0NyIgZD0iTTQgOGgyNHYxSDR6bTAgN2gyNHYxSDR6bTAgN2gyNHYxSDR6Ii8+PHBhdGggZmlsbD0iIzcwZGZkMiIgZD0iTTkgNmgxNXYzSDl6bS0zIDNoNnYzSDZ6bS0xIDNoNXY5SDV6bTEgOWg2djNINnptMyAzaDE1djNIOXptOC05aDEwdjNIMTd6bTYgM2g0djZoLTR6Ii8+PC9zdmc+"><span class="brand-copy"><span class="brand-name">Gaity<span>-Midi</span></span><span class="brand-tagline">Текст или изображение → MIDI</span></span></h1><div class="header-actions"><button id="open">Импорт изображения</button><div class="languages" role="group" aria-label="Language"><button id="lang-ru" type="button" lang="ru" aria-pressed="true">RU</button><button id="lang-en" type="button" lang="en" aria-pressed="false">EN</button></div></div><input id="file" type="file" accept="image/png,image/jpeg" hidden></header>
 <div class="workspace"><section class="panel"><div class="input-modes" role="group" aria-label="Источник MIDI">
@@ -72,9 +76,9 @@ button:hover:not(:disabled){filter:brightness(1.14)}
 <label class="text-setting">Размер <input id="text-size" type="range" min="24" max="104" value="65"><output id="text-size-value">65</output></label>
 <label class="text-setting">Жирность <input id="text-weight" type="range" min="1" max="9" value="6"><output id="text-weight-value">6</output></label>
 </div><div class="drop" id="drop"><div id="placeholder"><strong>Перетащи изображение сюда</strong><div class="hint">PNG или JPG</div></div><img id="image" alt="Исходное изображение" hidden></div></section>
-<section class="panel"><h2>Piano roll</h2><div id="timeline-wrap"><input id="timeline" type="range" min="0" max="38400" value="0" step="1" aria-label="Позиция воспроизведения"><div class="timeline-bars" aria-hidden="true"><span>1</span><span>5</span><span>9</span><span>13</span><span>17</span></div></div><div class="roll" id="roll-viewport"><canvas id="canvas" aria-label="Предпросмотр MIDI"></canvas><div id="playhead" hidden aria-hidden="true"></div></div></section></div>
+<section class="panel"><div class="roll-heading"><h2>Piano Roll</h2><label class="flow-toggle"><input id="flow-note" type="checkbox" role="switch" checked>Flow Note</label></div><div id="timeline-wrap"><input id="timeline" type="range" min="0" max="38400" value="0" step="1" aria-label="Позиция воспроизведения"><div class="timeline-bars" aria-hidden="true"><span>1</span><span>5</span><span>9</span><span>13</span><span>17</span></div></div><div class="roll" id="roll-viewport"><canvas id="canvas" aria-label="Предпросмотр MIDI"></canvas><div id="playhead" hidden aria-hidden="true"></div><canvas id="note-glow" width="600" height="360" aria-hidden="true"></canvas></div><canvas id="piano-keys" width="1200" height="76" role="img" aria-label="Клавиатура фортепиано"></canvas></section></div>
 <div class="bar"><span id="status" role="status">Загрузи изображение</span><div id="actions"><div class="preview-controls"><button id="play" disabled>▶ Прослушать</button><label class="volume">Громкость <input id="volume" type="range" min="0" max="200" value="100" aria-valuetext="100%, 0 dB"><output id="volume-value" for="volume">100%</output></label><label class="volume">Реверберация <input id="reverb" type="range" min="0" max="100" value="0"><output id="reverb-value" for="reverb">0%</output></label><label class="volume">Динамика <input id="dynamics" type="range" min="0" max="100" value="0"><output id="dynamics-value" for="dynamics">0%</output></label></div><label class="volume" for="tonal">Тональность и лад <select id="tonal"><option value="">Оригинал / Атональность</option></select></label><label class="volume" for="tempo">Темп <input id="tempo-slider" type="range" min="0" max="360" step="1" value="180" aria-valuetext="120 BPM" aria-label="Ползунок темпа"><input id="tempo" type="number" min="30" max="300" step="1" value="120"> BPM</label><label class="volume">Регистр <input id="register" type="range" min="-24" max="24" value="0"><output id="register-value">0</output></label>
-<label class="volume">Случайный ритм <input id="random-rhythm" type="range" min="0" max="100" value="0"><output id="random-value">0%</output></label><label class="volume">Арпеджиатор <input id="arp" type="range" min="0" max="100" value="0"><output id="arp-value">0%</output></label><label class="volume">Легато <input id="legato" type="range" min="0" max="100" value="0"><output id="legato-value">0%</output></label><button id="roll-dice" type="button" aria-label="Случайные настройки" title="Случайные настройки">🎲</button><button id="save" disabled>Экспорт MIDI</button><button id="save-wav">Экспорт WAV</button><button id="save-video">Экспорт видео</button><button id="cancel-video" hidden>Отменить видео</button></div></div><p class="sample-credit"><a href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano</a> · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p><p class="sample-credit" id="build-version">Gaity-Midi v2 · 2026-12-04</p><pre id="diagnostics" hidden aria-label="Diagnostics"></pre></main>
+<label class="volume">Случайный ритм <input id="random-rhythm" type="range" min="0" max="100" value="0"><output id="random-value">0%</output></label><label class="volume">Арпеджиатор <input id="arp" type="range" min="0" max="100" value="0"><output id="arp-value">0%</output></label><label class="volume">Легато <input id="legato" type="range" min="0" max="100" value="0"><output id="legato-value">0%</output></label><button id="roll-dice" type="button" aria-label="Случайные настройки" title="Случайные настройки">🎲</button><button id="save" disabled>Экспорт MIDI</button><button id="save-wav">Экспорт WAV</button><button id="save-video">Экспорт видео</button><button id="cancel-video" hidden>Отменить видео</button></div></div><p class="sample-credit"><a href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano</a> · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p><p class="sample-credit" id="build-version">Gaity-Midi v2 · 2026-12-04</p><pre id="diagnostics" hidden aria-label="Diagnostics"></pre><dialog id="video-format-dialog" aria-labelledby="video-format-title"><h2 id="video-format-title">Формат видео</h2><p id="video-format-help" hidden>Недоступные форматы не поддерживаются браузером.</p><div class="video-format-actions"><button type="button" id="video-mp4">MP4</button><button type="button" id="video-webm">WebM</button><form method="dialog"><button>Отмена</button></form></div></dialog></main>
 <script>
 const byId = id => document.getElementById(id);
 const english = {
@@ -82,8 +86,8 @@ const english = {
   'Текст для MIDI':'Text for MIDI','Например, SHAR PRODUCTION':'For example, SHAR PRODUCTION',
   'Размер':'Size','Жирность':'Weight','Перетащи изображение сюда':'Drop an image here',
   'PNG или JPG':'PNG or JPG','Исходное изображение':'Source image','Источник MIDI':'MIDI source',
-  'Предпросмотр MIDI':'MIDI preview','Позиция воспроизведения':'Playback position','Громкость':'Volume','Реверберация':'Reverb','Темп':'Tempo','Ползунок темпа':'Tempo slider','Регистр':'Register','Арпеджиатор':'Arpeggiator','Случайные настройки':'Randomize settings','Легато':'Legato','Случайный ритм':'Random rhythm','Звук':'Sound','Пианино':'Piano','Гранд-пиано':'Grand piano','Загружаю сэмплы рояля…':'Loading grand piano samples…','Не удалось загрузить рояль. Проверь подключение к интернету.':'Could not load the grand piano. Check your internet connection.','8-бит':'8-bit','Робоголос':'Robot voice','Драмс':'Drums','Не удалось прочитать сэмплы барабанов.':'Could not decode the drum samples.','Динамика':'Dynamics','Тональность':'Key','Тональность и лад':'Key and scale',
-  'Оригинал / Атональность':'Original / Atonal','Мажор':'Major','Минор':'Minor','Экспорт MIDI':'Export MIDI','Экспорт WAV':'Export WAV','Экспорт видео':'Export video','Отменить видео':'Cancel video','Экспорт видео отменён.':'Video export canceled.','Запись прервана: вкладка была скрыта. Запусти экспорт снова и оставь вкладку открытой.':'Recording interrupted because the tab was hidden. Export again and keep this tab open.','Слишком долго создаётся видео.':'Video export timed out.','Подготавливаю видео…':'Preparing video…','Записываю видео…':'Recording video…','Видео готово.':'Video ready.','Браузер не поддерживает запись видео.':'This browser does not support video recording.','Не удалось создать видео.':'Could not create the video file.','Подготавливаю WAV…':'Rendering WAV…','WAV готов.':'WAV ready.','Сначала добавь изображение или текст.':'Add an image or text first.','Не удалось создать WAV.':'Could not create the WAV file.',
+  'Предпросмотр MIDI':'MIDI preview','Клавиатура фортепиано':'Piano keyboard','Позиция воспроизведения':'Playback position','Громкость':'Volume','Реверберация':'Reverb','Темп':'Tempo','Ползунок темпа':'Tempo slider','Регистр':'Register','Арпеджиатор':'Arpeggiator','Случайные настройки':'Randomize settings','Легато':'Legato','Случайный ритм':'Random rhythm','Звук':'Sound','Пианино':'Piano','Гранд-пиано':'Grand piano','Загружаю сэмплы рояля…':'Loading grand piano samples…','Не удалось загрузить рояль. Проверь подключение к интернету.':'Could not load the grand piano. Check your internet connection.','8-бит':'8-bit','Робоголос':'Robot voice','Драмс':'Drums','Не удалось прочитать сэмплы барабанов.':'Could not decode the drum samples.','Динамика':'Dynamics','Тональность':'Key','Тональность и лад':'Key and scale',
+  'Оригинал / Атональность':'Original / Atonal','Мажор':'Major','Минор':'Minor','Экспорт MIDI':'Export MIDI','Экспорт WAV':'Export WAV','Экспорт видео':'Export video','Формат видео':'Video format','Недоступные форматы не поддерживаются браузером.':'Disabled formats are not supported by this browser.','Отмена':'Cancel','Отменить видео':'Cancel video','Экспорт видео отменён.':'Video export canceled.','Запись прервана: вкладка была скрыта. Запусти экспорт снова и оставь вкладку открытой.':'Recording interrupted because the tab was hidden. Export again and keep this tab open.','Слишком долго создаётся видео.':'Video export timed out.','Подготавливаю видео…':'Preparing video…','Записываю видео…':'Recording video…','Видео готово.':'Video ready.','Браузер не поддерживает запись видео.':'This browser does not support video recording.','Не удалось создать видео.':'Could not create the video file.','Подготавливаю WAV…':'Rendering WAV…','WAV готов.':'WAV ready.','Сначала добавь изображение или текст.':'Add an image or text first.','Не удалось создать WAV.':'Could not create the WAV file.','Создание WAV заняло слишком много времени. Попробуй ещё раз.':'WAV rendering took too long. Try again.',
   'Загрузи изображение':'Import an image','Обрабатываю изображение…':'Processing image…',
   'Выбери файл PNG или JPG.':'Choose a PNG or JPG file.',
   'На изображении не найдено достаточно светлых участков.':'The image has no bright areas to convert.',
@@ -436,7 +440,7 @@ function updateDiagnostics() {
   panel.textContent = ['Build: '+releaseDate, 'Mode: '+mode, 'Sound: Grand piano / '+(playback ? 'playing' : previewLoading ? 'loading' : 'idle'),
     'Notes: '+notes.length+' / voices: '+(playback?.voices.size ?? 0),
     'Grid: '+canvas.width+' × '+canvas.height, 'Position: '+displayedColumn.toFixed(2), 'Video: '+(videoJob ? 'active' : 'idle'),
-    'BPM: '+readTempo()+' / Key: '+(tonal.value || 'original'), 'Volume: '+volume.value+'% ('+volumeDb(volumeGain(volume.value))+')', 'Reverb: '+reverb.value+'%', ...diagnosticEvents].join('\n');
+    'BPM: '+readTempo()+' / Key: '+(tonal.value || 'original'), 'Volume: '+volume.value+'% ('+volumeDb(volumeGain(volume.value))+')', 'Reverb: '+reverb.value+'%', 'Flow Note: '+(flowNote.checked ? 'on' : 'off')+' / trails: '+glowHits.size, ...diagnosticEvents].join('\n');
 }
 const timeline = byId('timeline'), playhead = byId('playhead'), viewport = byId('roll-viewport');
 let selectedColumn = null, displayedColumn = 0;
@@ -557,7 +561,52 @@ function previewClock(time, bpm, firstColumn = 0) {
   function at(now) { position += Math.max(0, now - last) * rate; last = now; return position; }
   return {at, lookback(seconds) { return rate * seconds; }, seek(now, column) { last = now; position = column; }, setTempo(now, value) { at(now); rate = rateFor(value); }};
 }
+function pianoKeyLayout() {
+  const blackPitchClasses = new Set([1,3,6,8,10]);
+  let whites = 0;
+  const keys = Array.from({length:128},(_,pitch) => {
+    const black = blackPitchClasses.has(pitch%12);
+    const position = black ? whites-.32 : whites++;
+    return {pitch,black,position,width:black?.64:1};
+  });
+  return {keys,whites};
+}
+const keyboard = byId('piano-keys');
+const keyboardLayout = pianoKeyLayout();
+let lastKeyboardState, sequencedPitches = [];
+function drawKeyboard(activePitches = []) {
+  sequencedPitches = activePitches;
+  const active = new Set([...sequencedPitches,...manualHighlights.keys()]);
+  const state = [...active].sort((a,b)=>a-b).join(',');
+  if (state === lastKeyboardState) return;
+  lastKeyboardState = state;
+  paintKeyboard(keyboard.getContext('2d'),keyboard.width,keyboard.height,active);
+}
+function paintKeyboard(ctx,width,height,active) {
+  const unit = width / keyboardLayout.whites;
+  ctx.fillStyle = '#161f26';
+  ctx.fillRect(0,0,width,height);
+  for (const black of [false,true]) {
+    for (const key of keyboardLayout.keys) {
+      if (key.black !== black) continue;
+      const isActive = active.has(key.pitch);
+      const x = key.position * unit, width = key.width * unit;
+      ctx.fillStyle = isActive ? (black ? '#44cbbd' : '#81f0dd') : (black ? '#161f26' : '#e3e9e9');
+      ctx.fillRect(x,0,Math.max(1,width-1),black ? height*.6 : height);
+      if (!black && key.pitch%12 === 0) {
+        ctx.fillStyle = '#32434d';
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('C'+(key.pitch/12-1),x+unit/2,height-5);
+      }
+    }
+  }
+}
+function soundingPitches(voices) {
+  return Array.from(voices.values(),({note})=>123-note.y);
+}
 function stopPreview() {
+  drawKeyboard();
   playRequest++;
   previewLoading = false;
   if (playback) {
@@ -663,7 +712,7 @@ play.onclick = async () => {
     play.textContent = translate('■ Остановить');
     setStatus('Загружаю сэмплы рояля…');
     updateDiagnostics();
-    await waitVideo(audio.resume(),new AbortController().signal,8000,'Audio startup');
+    await waitForExport(audio.resume(),new AbortController().signal,8000,'Audio startup');
     if (request !== playRequest) return;
     let samples;
     try {
@@ -721,7 +770,9 @@ play.onclick = async () => {
           voice.disconnect(); envelope.disconnect(); level.disconnect();
         };
         voice.start(now);
+        flashNote(pitch);
       }
+      drawKeyboard(soundingPitches(voices));
       if (column >= finish && now >= releaseUntil && voices.size === 0) {
         if (hallUntil === null) hallUntil = now + (Number(reverb.value) ? hallSeconds : 0);
         if (now >= hallUntil) stopPreview();
@@ -740,8 +791,10 @@ play.onclick = async () => {
       }
     }
     function seek(column) {
+      clearNoteGlow();
       const now = audio.currentTime;
       for (const voice of voices.keys()) voice.stop(now);
+      voices.clear();
       tails.clear();
       releaseUntil = 0;
       hallUntil = null;
@@ -788,6 +841,7 @@ const textSize = byId('text-size');
 const textWeight = byId('text-weight');
 let mode = 'image', imageFile;
 function clearRoll(message) {
+  clearNoteGlow();
   selectedColumn = null;
   notes = sourceNotes = [];
   draw();
@@ -932,7 +986,7 @@ saveWav.onclick = async () => {
   saveWav.disabled = true;
   setStatus('Подготавливаю WAV…');
   try {
-    const {rendered} = await renderAudio(sequence,settings);
+    const {rendered} = await waitForExport(renderAudio(sequence,settings),new AbortController().signal,60000,'WAV audio rendering');
     const url = URL.createObjectURL(new Blob([encodeWav(rendered)],{type:'audio/wav'}));
     const link = document.createElement('a');
     link.href=url; link.download=filename; link.click();
@@ -940,7 +994,7 @@ saveWav.onclick = async () => {
     setStatus('WAV готов.');
   } catch (error) {
     recordDiagnostic('WAV export',error);
-    setStatus('Не удалось создать WAV.');
+    setStatus(error.name === 'TimeoutError' ? 'Создание WAV заняло слишком много времени. Попробуй ещё раз.' : 'Не удалось создать WAV.');
   } finally { saveWav.disabled=false; }
 };
 function videoFormats(Recorder) {
@@ -951,10 +1005,27 @@ function videoFormats(Recorder) {
     {mime:'video/mp4', extension:'mp4'}
   ].filter(format => Recorder?.isTypeSupported?.(format.mime));
 }
+function videoKeys(sequence) {
+  const ordered = [...sequence].sort((a,b)=>a.start-b.start);
+  const started = new Set();
+  let index = 0;
+  return column => {
+    while (index < ordered.length && ordered[index].start <= column) {
+      const note = ordered[index++];
+      if (note.end > column && note.velocity > 0) started.add(note);
+    }
+    const pitches = new Set();
+    for (const note of started) {
+      if (note.end <= column) started.delete(note);
+      else pitches.add(123-note.y);
+    }
+    return pitches;
+  };
+}
 function videoCursor(seconds, origin, secondsPerColumn, width, end = 320) {
   return Math.max(0, Math.min(width-2, Math.min(end,origin+Math.max(0,seconds)/secondsPerColumn)*width/320));
 }
-function waitVideo(promise, signal, milliseconds, stage) {
+function waitForExport(promise, signal, milliseconds, stage) {
   return new Promise((resolve,reject) => {
     if (signal.aborted) { reject(new DOMException('Video canceled','AbortError')); return; }
     function finish(callback, value) {
@@ -971,10 +1042,33 @@ function waitVideo(promise, signal, milliseconds, stage) {
 const saveVideo = byId('save-video'), cancelVideo = byId('cancel-video');
 let videoJob;
 cancelVideo.onclick = () => videoJob?.abort();
-saveVideo.onclick = async () => {
+const videoFormatDialog = byId('video-format-dialog');
+const formatButtons = {mp4:byId('video-mp4'),webm:byId('video-webm')};
+saveVideo.onclick = () => {
+  if (videoJob || videoFormatDialog.open) return;
+  if (!notes.length) { setStatus('Сначала добавь изображение или текст.'); return; }
+  const available = videoFormats(window.MediaRecorder);
+  if (!available.length || !document.createElement('canvas').captureStream) {
+    setStatus('Браузер не поддерживает запись видео.');
+    return;
+  }
+  for (const [extension,button] of Object.entries(formatButtons)) {
+    button.disabled = !available.some(format=>format.extension===extension);
+  }
+  byId('video-format-help').hidden = !Object.values(formatButtons).some(button=>button.disabled);
+  videoFormatDialog.showModal();
+};
+for (const [extension,button] of Object.entries(formatButtons)) {
+  button.onclick = () => {
+    if (button.disabled) return;
+    videoFormatDialog.close();
+    return exportVideo(extension);
+  };
+}
+async function exportVideo(extension) {
   if (videoJob) return;
   if (!notes.length) { setStatus('Сначала добавь изображение или текст.'); return; }
-  const formats = videoFormats(window.MediaRecorder);
+  const formats = videoFormats(window.MediaRecorder).filter(format=>format.extension===extension);
   const frame = document.createElement('canvas');
   if (!formats.length || !frame.captureStream) { setStatus('Браузер не поддерживает запись видео.'); return; }
   const job = new AbortController();
@@ -996,26 +1090,41 @@ saveVideo.onclick = async () => {
   setStatus('Подготавливаю видео…');
   try {
     const still = document.createElement('canvas');
-    still.width = frame.width = canvas.width;
-    still.height = frame.height = canvas.height;
+    still.width = canvas.width;
+    still.height = canvas.height;
     still.getContext('2d').drawImage(canvas,0,0);
+    frame.width = 1920;
+    frame.height = 1080;
     const ctx = frame.getContext('2d');
     stage = 'Starting audio';
     const Audio = window.AudioContext || window.webkitAudioContext;
     audio ||= new Audio();
-    await waitVideo(audio.resume(),job.signal,8000,stage);
+    await waitForExport(audio.resume(),job.signal,8000,stage);
     stage = 'Rendering audio';
-    const {rendered,origin,end,secondsPerColumn} = await waitVideo(renderAudio(sequence,settings),job.signal,60000,stage);
+    const {rendered,origin,end,secondsPerColumn} = await waitForExport(renderAudio(sequence,settings),job.signal,60000,stage);
     stage = 'Starting recorder';
     destination = audio.createMediaStreamDestination();
     source = audio.createBufferSource();
     source.buffer = rendered;
     source.connect(destination);
     let startTime = audio.currentTime;
+    const keysAt = videoKeys(sequence);
+    const keyboardHeight = 76, gap = 10;
+    const plotHeight = frame.height-keyboardHeight-gap;
+    const plotWidth = plotHeight*still.width/still.height;
+    const left = (frame.width-plotWidth)/2;
     function drawFrame() {
-      ctx.drawImage(still,0,0);
+      const elapsed = Math.max(0,audio.currentTime-startTime);
+      const column = origin + elapsed/secondsPerColumn;
+      ctx.fillStyle = '#171a1d';
+      ctx.fillRect(0,0,frame.width,frame.height);
+      ctx.drawImage(still,left,0,plotWidth,plotHeight);
       ctx.fillStyle = '#70dfd2';
-      ctx.fillRect(videoCursor(audio.currentTime-startTime,origin,secondsPerColumn,frame.width,end),0,3,frame.height);
+      ctx.fillRect(left+videoCursor(elapsed,origin,secondsPerColumn,plotWidth,end),0,3,plotHeight);
+      ctx.save();
+      ctx.translate(left,plotHeight+gap);
+      paintKeyboard(ctx,plotWidth,keyboardHeight,keysAt(column));
+      ctx.restore();
     }
     drawFrame();
     stream = frame.captureStream(30);
@@ -1023,7 +1132,7 @@ saveVideo.onclick = async () => {
     let recording;
     for (const candidate of formats) {
       try {
-        const trial = new window.MediaRecorder(stream,{mimeType:candidate.mime,videoBitsPerSecond:4000000});
+        const trial = new window.MediaRecorder(stream,{mimeType:candidate.mime,videoBitsPerSecond:6000000});
         const chunks = [];
         const completed = new Promise((resolve,reject) => {
           trial.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
@@ -1040,11 +1149,12 @@ saveVideo.onclick = async () => {
       }
     }
     if (!recorder) throw new Error('No recorder could start');
+    recordDiagnostic('Video 1920x1080 / 30 fps: '+format.mime);
     stage = 'Recording video';
     onVisibilityChange();
     if (job.signal.aborted) throw new DOMException('Tab hidden','AbortError');
     const duration = rendered.length/rendered.sampleRate;
-    const finalVideo = waitVideo(recording,job.signal,(duration+12)*1000,stage);
+    const finalVideo = waitForExport(recording,job.signal,(duration+12)*1000,stage);
     finalVideo.catch(() => {});
     source.onended = () => { if (recorder.state === 'recording') recorder.stop(); };
     startTime = audio.currentTime + .07;
@@ -1113,9 +1223,147 @@ function randomizeSettings(random = Math.random) {
   }
 }
 byId('roll-dice').onclick = () => randomizeSettings();
+const fingers = new Map(), manualHighlights = new Map();
+let manualOutput;
+function keyboardPitch(x,y) {
+  if (x<0 || x>=1 || y<0 || y>=1) return null;
+  const position = x*keyboardLayout.whites;
+  if (y<.6) {
+    const black = keyboardLayout.keys.find(key=>key.black && position>=key.position && position<key.position+key.width);
+    if (black) return black.pitch;
+  }
+  return keyboardLayout.keys.find(key=>!key.black && Math.floor(position)===key.position)?.pitch ?? null;
+}
+function keyboardOutput() {
+  if (manualOutput) return manualOutput;
+  const input = audio.createGain(), master = audio.createGain();
+  const amount = volumeGain(volume.value);
+  master.gain.value = amount;
+  const hall = connectHall(audio,input,master,Number(reverb.value));
+  const ceiling = connectOutput(audio,master,amount);
+  manualOutput = {input,master,hall,ceiling,boost:amount>1};
+  return manualOutput;
+}
+function refreshManualPiano() {
+  if (!manualOutput) return;
+  const gain = volumeGain(volume.value), mix = reverbMix(Number(reverb.value));
+  const {master,hall,ceiling} = manualOutput;
+  if (manualOutput.boost !== (gain>1)) {
+    manualOutput.boost = gain>1;
+    ceiling.curve = manualOutput.boost ? ceilingCurve : null;
+  }
+  master.gain.setTargetAtTime(gain,audio.currentTime,.015);
+  hall.dry.gain.setTargetAtTime(mix.dry,audio.currentTime,.025);
+  hall.wet.gain.setTargetAtTime(mix.wet,audio.currentTime,.025);
+}
+function releaseKeyboardNote(finger) {
+  if (!finger.voice || finger.stopping) return;
+  finger.stopping = true;
+  const at = Math.max(audio.currentTime,finger.started+.085);
+  finger.level.gain.setTargetAtTime(0,at,.035);
+  finger.voice.stop(at+.17);
+}
+keyboard.addEventListener('pointerdown',async event=>{
+  if (event.button !== 0 || fingers.has(event.pointerId)) return;
+  const bounds = keyboard.getBoundingClientRect();
+  const pitch = keyboardPitch((event.clientX-bounds.left)/bounds.width,(event.clientY-bounds.top)/bounds.height);
+  if (pitch === null) return;
+  event.preventDefault();
+  keyboard.setPointerCapture(event.pointerId);
+  const finger = {pitch,held:true,canceled:false};
+  fingers.set(event.pointerId,finger);
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    audio ||= new Audio();
+    await waitForExport(audio.resume(),new AbortController().signal,8000,'Keyboard audio startup');
+    const root = grandRoot(pitch);
+    const buffer = await loadGrandSample(root);
+    if (finger.canceled) return;
+    const voice = audio.createBufferSource(), level = audio.createGain();
+    const now = audio.currentTime;
+    voice.buffer = buffer;
+    voice.playbackRate.value = 2 ** ((pitch-root)/12);
+    level.gain.setValueAtTime(0,now);
+    level.gain.linearRampToValueAtTime(.085,now+.006);
+    voice.connect(level);
+    level.connect(keyboardOutput().input);
+    finger.voice = voice; finger.level = level; finger.started = now;
+    voice.onended = () => {
+      voice.disconnect(); level.disconnect();
+      const count = (manualHighlights.get(pitch)??1)-1;
+      if (count) manualHighlights.set(pitch,count); else manualHighlights.delete(pitch);
+      drawKeyboard(sequencedPitches);
+    };
+    voice.start(now);
+    manualHighlights.set(pitch,(manualHighlights.get(pitch)??0)+1);
+    flashNote(pitch);
+    drawKeyboard(sequencedPitches);
+    if (!finger.held) releaseKeyboardNote(finger);
+  } catch (error) {
+    if (fingers.get(event.pointerId)===finger) fingers.delete(event.pointerId);
+    if (finger.canceled) return;
+    recordDiagnostic('Piano keyboard',error);
+    setStatus('Не удалось загрузить рояль. Проверь подключение к интернету.');
+  }
+});
+function finishFinger(event) {
+  const finger = fingers.get(event.pointerId);
+  if (!finger) return;
+  fingers.delete(event.pointerId);
+  finger.held = false;
+  finger.canceled = event.type !== 'pointerup';
+  releaseKeyboardNote(finger);
+}
+for (const type of ['pointerup','pointercancel','lostpointercapture']) keyboard.addEventListener(type,finishFinger);
+volume.addEventListener('input',refreshManualPiano);
+reverb.addEventListener('input',refreshManualPiano);
+const noteGlow = byId('note-glow'), flowNote = byId('flow-note');
+flowNote.onchange = () => { if (!flowNote.checked) clearNoteGlow(); updateDiagnostics(); };
+const glowHits = new Map();
+let glowFrame = null;
+const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+function glowGeometry(pitch,progress,width,height) {
+  const key = keyboardLayout.keys[pitch];
+  if (!key || progress<0 || progress>=1) return null;
+  const unit = width/keyboardLayout.whites;
+  const length = height*(.047+.12*progress);
+  const x = (key.position+key.width/2)*unit;
+  const bottom = height-(reduceMotion?.matches ? 0 : progress*height*.8);
+  return {x,bottom,length,width:Math.max(1.2,unit*.38),alpha:.82*(1-progress)**1.5};
+}
+function paintNoteGlow(now) {
+  glowFrame = null;
+  const ctx = noteGlow.getContext('2d');
+  if (!ctx) { glowHits.clear(); return; }
+  const {width,height} = noteGlow;
+  ctx.clearRect(0,0,width,height);
+  for (const [pitch,start] of glowHits) {
+    const geometry = glowGeometry(pitch,Math.max(0,now-start)/820,width,height);
+    if (!geometry) { glowHits.delete(pitch); continue; }
+    const {x,bottom,length,width:barWidth,alpha} = geometry;
+    const gradient = ctx.createLinearGradient(0,bottom-length,0,bottom);
+    gradient.addColorStop(0,'rgba(112,223,210,0)');
+    gradient.addColorStop(.72,'rgba(112,223,210,'+(.45*alpha)+')');
+    gradient.addColorStop(1,'rgba(168,255,235,'+alpha+')');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(x-barWidth/2,bottom-length,barWidth,length);
+  }
+  if (glowHits.size) glowFrame = requestAnimationFrame(paintNoteGlow); else updateDiagnostics();
+}
+function flashNote(pitch) {
+  if (!flowNote.checked) return;
+  glowHits.set(pitch,performance.now());
+  if (glowFrame === null) { glowFrame = requestAnimationFrame(paintNoteGlow); updateDiagnostics(); }
+}
+function clearNoteGlow() {
+  if (glowFrame !== null) cancelAnimationFrame(glowFrame);
+  glowFrame = null;
+  glowHits.clear();
+  noteGlow.getContext('2d')?.clearRect(0,0,noteGlow.width,noteGlow.height);
+}
 setupLanguage();
 byId('diagnostics').hidden = !new URLSearchParams(location.search).has('debug');
-draw(); updateDiagnostics();
+draw(); drawKeyboard(); updateDiagnostics();
 window.addEventListener('error', event => recordDiagnostic('Browser error', event.error || event.message));
 window.addEventListener('unhandledrejection', event => recordDiagnostic('Rejected promise', event.reason));
 if (window.ResizeObserver) new ResizeObserver(() => showPlayhead(displayedColumn)).observe(viewport);
