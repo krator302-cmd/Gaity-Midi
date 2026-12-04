@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gaity-Midi</title><meta name="gaity-release" content="v2 · 2026-12-04"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSI0IiBmaWxsPSIjMTQxZDIxIi8+PHBhdGggZmlsbD0iIzI5NDA0NyIgZD0iTTQgOGgyNHYxSDR6bTAgN2gyNHYxSDR6bTAgN2gyNHYxSDR6Ii8+PHBhdGggZmlsbD0iIzcwZGZkMiIgZD0iTTkgNmgxNXYzSDl6bS0zIDNoNnYzSDZ6bS0xIDNoNXY5SDV6bTEgOWg2djNINnptMyAzaDE1djNIOXptOC05aDEwdjNIMTd6bTYgM2g0djZoLTR6Ii8+PC9zdmc+">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11161a;color:#ecf3f5;font:15px system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:40px 24px}header,.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1{font-size:30px;letter-spacing:-.04em;margin:0}h1 span{color:#70e8cf}.workspace{display:grid;grid-template-columns:1fr 1.55fr;gap:16px;margin:24px 0}.panel{background:#1b2228;border:1px solid #36434a;border-radius:12px;padding:14px;min-width:0}h2{font-size:14px;margin:0 0 12px;color:#c3d2d7}.drop,.roll{width:100%;height:440px;background:#10171b;border-radius:8px;display:grid;place-items:center;overflow:hidden}.drop{border:1px dashed #536972;text-align:center;padding:14px}.drop.active{border-color:#70e8cf;background:#1a3033}.drop img{width:100%;height:100%;min-height:0;object-fit:contain}.roll{background-image:linear-gradient(#2d3b44 1px,transparent 1px),linear-gradient(90deg,#2d3b44 1px,transparent 1px);background-size:20px 20px}canvas{width:100%;height:100%;min-height:0;object-fit:contain}button{font:inherit;border:1px solid #52646d;border-radius:7px;background:#28343c;color:inherit;padding:10px 15px;cursor:pointer}button:focus-visible{outline:2px solid #70e8cf;outline-offset:3px}#save{background:#70e8cf;color:#102522;border-color:transparent;font-weight:650}button:disabled{opacity:.42;cursor:default}#actions{display:flex;gap:8px;flex-wrap:wrap}.preview-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.volume{display:flex;align-items:center;gap:6px;color:#c3d2d7;font-size:13px}.volume input{width:85px;accent-color:var(--accent)}.volume output{min-width:36px;font-variant-numeric:tabular-nums}#status,.hint{color:#adbec5}.hint{margin-top:8px}#status{overflow-wrap:anywhere}@media(max-width:720px){.workspace{grid-template-columns:1fr}.drop,.roll{height:320px}}
+
+:root{color-scheme:dark;--accent:#70dfd2}
+body{background:#151719;color:#edf0f1}
+main{padding-top:26px}
+header{background:#292c2f;border:1px solid #44494d;border-radius:6px;padding:12px 15px}
+h1{font-size:23px;letter-spacing:-.025em}
+h1 span{color:var(--accent)}
+.workspace{gap:10px;margin:12px 0}
+.panel{background:#24272a;border-color:#42474b;border-radius:6px;padding:8px}
+h2{font-size:13px;font-weight:600;margin:0;padding:5px 5px 10px}
+.drop,.roll{background-color:#171a1d;border-radius:4px}
+.drop{border-color:#646c72}
+.drop img[hidden]{display:none}
+.roll{background-size:16px 16px}
+button{border-radius:4px;background:#383d41;border-color:#5b6267;padding:8px 13px}
+button:hover:not(:disabled){filter:brightness(1.14)}
+#save{background:var(--accent);color:#102522}
+.bar{background:#25282b;border:1px solid #44494d;border-radius:6px;padding:8px 12px}
+.brand-mark{border:1px solid #46565a;border-radius:4px}h1{display:flex;align-items:center;gap:9px}h1 .brand-name{color:inherit}
+
+.input-modes{display:flex;gap:6px;padding:4px 4px 9px}
+.input-modes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#text-panel{background:#171a1d;border:1px solid #44494d;border-radius:4px;padding:14px}
+#text-panel textarea{display:block;width:100%;margin:8px 0 16px;padding:10px;border:1px solid #5b6267;border-radius:4px;background:#11161a;color:inherit;font:inherit;resize:vertical}
+.text-setting{display:grid;grid-template-columns:74px 1fr 30px;gap:8px;align-items:center;margin-top:12px}
+.text-setting input{width:100%;accent-color:var(--accent)}
+.drop[hidden]{display:none}
+#tonal{font:inherit;color:inherit;background:#262d32;border:1px solid #5b6267;border-radius:4px;padding:7px}
+.header-actions,.languages{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.languages button{padding:7px 8px;font-size:12px}.languages button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+#play{inline-size:152px;white-space:nowrap;flex:none}
+
+.bar{align-items:flex-start}
+#status{flex-basis:100%}
+#actions{width:100%;align-items:center}
+.preview-controls{display:flex;align-items:center;column-gap:12px}
+.preview-controls .volume{white-space:nowrap}
+
+#actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;max-width:100%}
+#actions .preview-controls{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding-bottom:3px}
+#actions .volume{flex:none}
+.bar{min-width:0}
+.sample-credit{font-size:12px;color:#adbec5}.sample-credit a{color:inherit}
+@media(max-width:550px){.preview-controls .volume input{width:64px}}
+#tempo{width:64px;accent-color:var(--accent);font:inherit;color:inherit;background:#262d32;border:1px solid #5b6267;border-radius:4px;padding:7px}
+.brand-copy{display:grid;gap:3px}.brand-tagline{color:#bfcdd0;font-size:12px;font-weight:500;letter-spacing:0}
+.roll{background-image:none}.roll canvas{min-width:0;max-width:100%;display:block}#diagnostics{white-space:pre-wrap;color:#b9d1d6}
+
+#roll-viewport{position:relative}
+#timeline-wrap{max-width:100%;margin:0 auto 5px}
+#timeline{appearance:none;display:block;width:100%;height:19px;margin:0;cursor:pointer;background:repeating-linear-gradient(90deg,#526d74 0 1px,transparent 1px 5%),#202a30;border-radius:4px}
+#timeline:disabled{opacity:.55;cursor:default}
+#timeline::-webkit-slider-thumb{appearance:none;width:7px;height:19px;background:#70dfd2;border-radius:2px}
+#timeline::-moz-range-thumb{width:7px;height:19px;background:#70dfd2;border:0;border-radius:2px}
+.timeline-bars{display:grid;grid-template-columns:repeat(5,1fr);padding-top:2px;color:#9daeb4;font:11px system-ui}
+#playhead{position:absolute;width:2px;background:#70dfd2;box-shadow:0 0 6px #70dfd266;pointer-events:none}
+#volume-value{min-width:40px}
+#tonal{max-width:min(100%,285px)}
+#roll-dice{font-size:18px;line-height:1;padding:8px 10px}
+</style>
+<main><header><h1><img class="brand-mark" alt="" width="34" height="34" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSI0IiBmaWxsPSIjMTQxZDIxIi8+PHBhdGggZmlsbD0iIzI5NDA0NyIgZD0iTTQgOGgyNHYxSDR6bTAgN2gyNHYxSDR6bTAgN2gyNHYxSDR6Ii8+PHBhdGggZmlsbD0iIzcwZGZkMiIgZD0iTTkgNmgxNXYzSDl6bS0zIDNoNnYzSDZ6bS0xIDNoNXY5SDV6bTEgOWg2djNINnptMyAzaDE1djNIOXptOC05aDEwdjNIMTd6bTYgM2g0djZoLTR6Ii8+PC9zdmc+"><span class="brand-copy"><span class="brand-name">Gaity<span>-Midi</span></span><span class="brand-tagline">Текст или изображение → MIDI</span></span></h1><div class="header-actions"><button id="open">Импорт изображения</button><div class="languages" role="group" aria-label="Language"><button id="lang-ru" type="button" lang="ru" aria-pressed="true">RU</button><button id="lang-en" type="button" lang="en" aria-pressed="false">EN</button></div></div><input id="file" type="file" accept="image/png,image/jpeg" hidden></header>
+<div class="workspace"><section class="panel"><div class="input-modes" role="group" aria-label="Источник MIDI">
+<button id="image-mode" aria-pressed="true">Изображение</button>
+<button id="text-mode" aria-pressed="false">Текст</button>
+</div>
+<div id="text-panel" hidden>
+<label for="midi-text">Текст для MIDI</label>
+<textarea id="midi-text" rows="4" maxlength="160" placeholder="Например, SHAR PRODUCTION"></textarea>
+<label class="text-setting">Размер <input id="text-size" type="range" min="24" max="104" value="65"><output id="text-size-value">65</output></label>
+<label class="text-setting">Жирность <input id="text-weight" type="range" min="1" max="9" value="6"><output id="text-weight-value">6</output></label>
+</div><div class="drop" id="drop"><div id="placeholder"><strong>Перетащи изображение сюда</strong><div class="hint">PNG или JPG</div></div><img id="image" alt="Исходное изображение" hidden></div></section>
+<section class="panel"><h2>Piano roll</h2><div id="timeline-wrap"><input id="timeline" type="range" min="0" max="38400" value="0" step="1" aria-label="Позиция воспроизведения"><div class="timeline-bars" aria-hidden="true"><span>1</span><span>5</span><span>9</span><span>13</span><span>17</span></div></div><div class="roll" id="roll-viewport"><canvas id="canvas" aria-label="Предпросмотр MIDI"></canvas><div id="playhead" hidden aria-hidden="true"></div></div></section></div>
+<div class="bar"><span id="status" role="status">Загрузи изображение</span><div id="actions"><div class="preview-controls"><button id="play" disabled>▶ Прослушать</button><label class="volume">Громкость <input id="volume" type="range" min="0" max="200" value="100" aria-valuetext="100%, 0 dB"><output id="volume-value" for="volume">100%</output></label><label class="volume">Реверберация <input id="reverb" type="range" min="0" max="100" value="0"><output id="reverb-value" for="reverb">0%</output></label><label class="volume">Динамика <input id="dynamics" type="range" min="0" max="100" value="0"><output id="dynamics-value" for="dynamics">0%</output></label></div><label class="volume" for="tonal">Тональность и лад <select id="tonal"><option value="">Оригинал / Атональность</option></select></label><label class="volume" for="tempo">Темп <input id="tempo-slider" type="range" min="0" max="360" step="1" value="180" aria-valuetext="120 BPM" aria-label="Ползунок темпа"><input id="tempo" type="number" min="30" max="300" step="1" value="120"> BPM</label><label class="volume">Регистр <input id="register" type="range" min="-24" max="24" value="0"><output id="register-value">0</output></label>
+<label class="volume">Случайный ритм <input id="random-rhythm" type="range" min="0" max="100" value="0"><output id="random-value">0%</output></label><label class="volume">Арпеджиатор <input id="arp" type="range" min="0" max="100" value="0"><output id="arp-value">0%</output></label><label class="volume">Легато <input id="legato" type="range" min="0" max="100" value="0"><output id="legato-value">0%</output></label><button id="roll-dice" type="button" aria-label="Случайные настройки" title="Случайные настройки">🎲</button><button id="save" disabled>Экспорт MIDI</button><button id="save-wav">Экспорт WAV</button><button id="save-video">Экспорт видео</button><button id="cancel-video" hidden>Отменить видео</button></div></div><p class="sample-credit"><a href="https://sfzinstruments.github.io/pianos/salamander/">Salamander Grand Piano</a> · Alexander Holm · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p><p class="sample-credit" id="build-version">Gaity-Midi v2 · 2026-12-04</p><pre id="diagnostics" hidden aria-label="Diagnostics"></pre></main>
+<script>
+const byId = id => document.getElementById(id);
+const english = {
+  'Текст или изображение → MIDI':'Text or image → MIDI','Импорт изображения':'Import image','Изображение':'Image','Текст':'Text',
+  'Текст для MIDI':'Text for MIDI','Например, SHAR PRODUCTION':'For example, SHAR PRODUCTION',
+  'Размер':'Size','Жирность':'Weight','Перетащи изображение сюда':'Drop an image here',
+  'PNG или JPG':'PNG or JPG','Исходное изображение':'Source image','Источник MIDI':'MIDI source',
+  'Предпросмотр MIDI':'MIDI preview','Позиция воспроизведения':'Playback position','Громкость':'Volume','Реверберация':'Reverb','Темп':'Tempo','Ползунок темпа':'Tempo slider','Регистр':'Register','Арпеджиатор':'Arpeggiator','Случайные настройки':'Randomize settings','Легато':'Legato','Случайный ритм':'Random rhythm','Звук':'Sound','Пианино':'Piano','Гранд-пиано':'Grand piano','Загружаю сэмплы рояля…':'Loading grand piano samples…','Не удалось загрузить рояль. Проверь подключение к интернету.':'Could not load the grand piano. Check your internet connection.','8-бит':'8-bit','Робоголос':'Robot voice','Драмс':'Drums','Не удалось прочитать сэмплы барабанов.':'Could not decode the drum samples.','Динамика':'Dynamics','Тональность':'Key','Тональность и лад':'Key and scale',
+  'Оригинал / Атональность':'Original / Atonal','Мажор':'Major','Минор':'Minor','Экспорт MIDI':'Export MIDI','Экспорт WAV':'Export WAV','Экспорт видео':'Export video','Отменить видео':'Cancel video','Экспорт видео отменён.':'Video export canceled.','Запись прервана: вкладка была скрыта. Запусти экспорт снова и оставь вкладку открытой.':'Recording interrupted because the tab was hidden. Export again and keep this tab open.','Слишком долго создаётся видео.':'Video export timed out.','Подготавливаю видео…':'Preparing video…','Записываю видео…':'Recording video…','Видео готово.':'Video ready.','Браузер не поддерживает запись видео.':'This browser does not support video recording.','Не удалось создать видео.':'Could not create the video file.','Подготавливаю WAV…':'Rendering WAV…','WAV готов.':'WAV ready.','Сначала добавь изображение или текст.':'Add an image or text first.','Не удалось создать WAV.':'Could not create the WAV file.','Создание WAV заняло слишком много времени. Попробуй ещё раз.':'WAV rendering took too long. Try again.',
+  'Загрузи изображение':'Import an image','Обрабатываю изображение…':'Processing image…',
+  'Выбери файл PNG или JPG.':'Choose a PNG or JPG file.',
+  'На изображении не найдено достаточно светлых участков.':'The image has no bright areas to convert.',
+  'Не удалось прочитать изображение.':'Could not read the image.',
+  '▶ Прослушать':'▶ Play','■ Остановить':'■ Stop',
+  'Не удалось запустить звук в этом браузере.':'Could not start audio in this browser.',
+  'Введи текст для MIDI':'Enter text for MIDI','нот:':'notes:'
+};
+const tonicEnglish = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+let locale = 'ru';
+let statusKey = 'Загрузи изображение', statusCount, statusLabel;
+const translate = key => locale === 'en' ? (english[key] || key) : key;
+function setStatus(key, count, label) {
+  statusKey = key; statusCount = count; statusLabel = label;
+  byId('status').textContent = count === undefined
+    ? translate(key)
+    : (label ?? translate(key)) + ' · ' + translate('нот:') + ' ' + count;
+}
+function setupLanguage() {
+  const targets = [];
+  const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const key = node.nodeValue.trim();
+    if (node.parentElement.closest('#status,#play') || !Object.hasOwn(english,key)) continue;
+    const original = node.nodeValue;
+    targets.push(() => { node.nodeValue = original.replace(key, translate(key)); });
+  }
+  for (const attr of ['aria-label','placeholder','alt','label','title']) {
+    for (const element of document.querySelectorAll('main [' + attr + ']')) {
+      const key = element.getAttribute(attr);
+      if (Object.hasOwn(english,key)) targets.push(() => element.setAttribute(attr,translate(key)));
+    }
+  }
+  function applyLanguage(language) {
+    locale = language;
+    document.documentElement.lang = language;
+    byId('lang-ru').setAttribute('aria-pressed',String(language === 'ru'));
+    byId('lang-en').setAttribute('aria-pressed',String(language === 'en'));
+    for (const update of targets) update();
+    for (const group of tonal.querySelectorAll('optgroup')) group.label = modeLabel(modes[group.dataset.mode],language);
+    for (const option of tonal.options) {
+      if (!option.value) continue;
+      const [mode, index] = option.value.split(':');
+      option.textContent = language === 'en'
+        ? tonicEnglish[index] + ' ' + modes[mode].en
+        : tonicNames[index] + ' ' + modes[mode].label;
+    }
+    play.textContent = translate((playback || previewLoading) ? '■ Остановить' : '▶ Прослушать');
+    setStatus(statusKey,statusCount,statusLabel);
+  }
+  let saved;
+  try { saved = localStorage.getItem('gaity-midi-language'); } catch {}
+  for (const language of ['ru','en']) byId('lang-' + language).onclick = () => {
+    applyLanguage(language);
+    try { localStorage.setItem('gaity-midi-language',language); } catch {}
+  };
+  applyLanguage(['ru','en'].includes(saved) ? saved : (/^ru\b/i.test(navigator.language) ? 'ru' : 'en'));
+}
+const input = byId('file'), drop = byId('drop'), canvas = byId('canvas'), save = byId('save');
+const play = byId('play'), volume = byId('volume');
+const palette = ['#375864','#638e9b','#9dbabf','#e0f0ee','#5d4031','#9d6b43','#d6a560','#ffe0a0','#823331','#bd4940','#e76559','#ff9380'];
+let notes = [], sourceNotes = [], name = '', revision = 0, imageUrl;
+function classify(r, g, b, alpha) {
+  const scale = alpha / 255;
+  r *= scale; g *= scale; b *= scale;
+  const light = .2126 * r + .7152 * g + .0722 * b;
+  const level = Number(light >= 58) + Number(light >= 108) + Number(light >= 172);
+  if (r >= 60 && r > 1.65 * g && r > b + 30) return 8 + Math.min(3, Math.floor((r - 60) / 40));
+  if (light < 28) return -1;
+  return (r > b + 20 ? 4 : 0) + level;
+}
+function convert(pixels, width, height) {
+  const notes = [];
+  for (let y = 0; y < height; y++) {
+    let start = 0, previous = -1;
+    for (let x = 0; x <= width; x++) {
+      const offset = (y * width + x) * 4;
+      const color = x === width ? -1 : classify(...pixels.subarray(offset, offset + 4));
+      if (color === previous) continue;
+      if (previous >= 0) notes.push({start, end:x, y, color:previous});
+      start = x;
+      previous = color;
+    }
+  }
+  return notes;
+}
+function draw(width, height) {
+  if (!playback) showPlayhead(selectedColumn ?? (notes.length ? notes.reduce((first,note)=>Math.min(first,note.start),Infinity) : 0));
+  canvas.width = 1280; canvas.height = 1024;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#171a1d';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#343a3e';
+  for(let x=0;x<320;x+=8) ctx.fillRect(x*4,0,1,canvas.height);
+  for(let y=0;y<128;y+=4) ctx.fillRect(0,y*8,canvas.width,1);
+  for (const n of notes) {
+    ctx.fillStyle = palette[n.color];
+    ctx.fillRect(n.start*4,(n.y+4)*8,Math.max(1,(n.end-n.start)*4-(n.split ? .8 : 0)),7);
+  }
+}
+async function load(file) {
+  selectedColumn = null;
+  if (!file) return;
+  setMode('image', false);
+  const id = ++revision;
+  stopPreview();
+  play.disabled = true;
+  save.disabled = true;
+  setStatus('Обрабатываю изображение…');
+  let url;
+  try {
+    if (!/\.(png|jpe?g)$/i.test(file.name)) throw new Error('Выбери файл PNG или JPG.');
+    const img = new Image();
+    url = URL.createObjectURL(file);
+    img.src = url;
+    await img.decode();
+    if (id !== revision) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    const width = Math.max(1, Math.min(320, Math.round(120 * ratio * 2.2)));
+    const height = 120;
+    const sample = document.createElement('canvas');
+    sample.width = width; sample.height = height;
+    const ctx = sample.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(img, 0, 0, width, height);
+    sourceNotes = convert(ctx.getImageData(0,0,width,height).data,width,height); notes = performanceNotes();
+    updatePerformanceReadouts();
+    name = file.name.replace(/\.[^.]+$/, '');
+    draw(width,height);
+    const original = byId('image');
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    imageUrl = url; url = null;
+    imageFile = file;
+    original.src = imageUrl; original.hidden = false;
+    byId('placeholder').hidden = true;
+    if (notes.length) setStatus('', notes.length, file.name); else setStatus('На изображении не найдено достаточно светлых участков.');
+    play.disabled = save.disabled = !notes.length;
+  } catch (error) {
+    if (id === revision) {
+      recordDiagnostic('Image import', error);
+      setStatus(error.message === 'Выбери файл PNG или JPG.' ? error.message : 'Не удалось прочитать изображение.');
+      play.disabled = save.disabled = !notes.length;
+    }
+  } finally { if (url) URL.revokeObjectURL(url); }
+}
+function vlq(value) {
+  const bytes = [value & 127];
+  while ((value >>= 7) > 0) bytes.unshift((value & 127) | 128);
+  return bytes;
+}
+const tonal = byId('tonal');
+const tonicNames = ['До','До♯','Ре','Ре♯','Ми','Фа','Фа♯','Соль','Соль♯','Ля','Ля♯','Си'];
+function scaleMode(label,en,scale,triad,character = []) {
+  return {label,en,scale:new Set(scale),triad:new Set(triad),character:new Set(character)};
+}
+const modes = {
+  major: scaleMode('мажор','major',[0,2,4,5,7,9,11],[0,4,7]),
+  minor: scaleMode('минор','minor',[0,2,3,5,7,8,10],[0,3,7]),
+  dorian: scaleMode('дорийский','Dorian',[0,2,3,5,7,9,10],[0,3,7],[9]),
+  phrygian: scaleMode('фригийский','Phrygian',[0,1,3,5,7,8,10],[0,3,7],[1]),
+  lydian: scaleMode('лидийский','Lydian',[0,2,4,6,7,9,11],[0,4,7],[6]),
+  mixolydian: scaleMode('миксолидийский','Mixolydian',[0,2,4,5,7,9,10],[0,4,7],[10]),
+  locrian: scaleMode('локрийский','Locrian',[0,1,3,5,6,8,10],[0,3,6],[1]),
+  pentMajor: scaleMode('мажорная пентатоника','major pentatonic',[0,2,4,7,9],[0,4,7],[9]),
+  pentMinor: scaleMode('минорная пентатоника','minor pentatonic',[0,3,5,7,10],[0,3,7],[10]),
+  bluesMajor: scaleMode('мажорный блюз','major blues',[0,2,3,4,7,9],[0,4,7],[3]),
+  bluesMinor: scaleMode('минорный блюз','minor blues',[0,3,5,6,7,10],[0,3,7],[6]),
+  harmonicMinor: scaleMode('гармонический минор','harmonic minor',[0,2,3,5,7,8,11],[0,3,7],[11]),
+  doubleHarmonic: scaleMode('двойной гармонический мажор','double harmonic major',[0,1,4,5,7,8,11],[0,4,7],[1,8])
+};
+function modeLabel(info,language) {
+  const title = language === 'en' ? info.en : info.label;
+  return title[0].toUpperCase()+title.slice(1);
+}
+for (const [mode, info] of Object.entries(modes)) {
+  const group = document.createElement('optgroup');
+  group.label = modeLabel(info,'ru');
+  group.dataset.mode = mode;
+  for (const [tonic,name] of tonicNames.entries()) {
+    const option = document.createElement('option');
+    option.value = mode + ':' + tonic;
+    option.textContent = name + ' ' + info.label;
+    group.append(option);
+  }
+  tonal.append(group);
+}
+function balanceNotes(input, key) {
+  const result = input.map(note => ({...note, velocity:36 + note.color % 4 * 19}));
+  if (!key) return result;
+  const [mode, tonic] = key.split(':');
+  if (!Object.hasOwn(modes,mode)) return result;
+  const {scale, triad, character} = modes[mode];
+  const accents = new Map();
+  for (const note of result) {
+    const pitchClass = (123 - note.y - Number(tonic) + 12) % 12;
+    if (triad.has(pitchClass)) {
+      const voices = accents.get(note.start) || [];
+      voices.push(note);
+      accents.set(note.start, voices);
+    }
+    note.velocity = Math.max(1, Math.round(note.velocity * (character.has(pitchClass) ? .45 : scale.has(pitchClass) ? .22 : .055)));
+  }
+  for (const voices of accents.values()) {
+    voices.sort((a,b) => a.y-b.y);
+    const highest = voices[0];
+    const lowest = voices[voices.length-1];
+    lowest.velocity = Math.round((36 + lowest.color % 4 * 19) * .68);
+    highest.velocity = Math.round((36 + highest.color % 4 * 19) * .90);
+  }
+  return result;
+}
+const dynamics = byId('dynamics');
+function refreshVoiceLevels() {
+  if (!playback) return;
+  for (const {note, level} of playback.voices.values()) {
+    level.gain.setTargetAtTime(dynamicVelocity(note, Number(dynamics.value)) / 127, audio.currentTime, .015);
+  }
+}
+tonal.onchange = () => {
+  if (!playback) return;
+  const updated = balanceNotes(notes, tonal.value);
+  playback.balanced.forEach((note, index) => { note.velocity = updated[index].velocity; });
+  refreshVoiceLevels();
+};
+dynamics.oninput = () => {
+  byId('dynamics-value').textContent = dynamics.value + '%';
+  refreshVoiceLevels();
+};
+function dynamicVelocity(note, amount) {
+    if (!amount) return note.velocity;
+    // Stable variation keeps preview and export in agreement.
+    let hash = Math.imul(note.start + 1, 0x9e3779b1) ^
+      Math.imul(note.end + 1, 0x85ebca6b) ^ Math.imul(note.y + 1, 0xc2b2ae35);
+    hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
+    const unit = ((hash ^ (hash >>> 13)) >>> 0) / 4294967295;
+    const factor = 1 + amount / 100 * (1.3 * unit - .85);
+    return Math.max(1, Math.min(127, Math.round(note.velocity * factor)));
+}
+function outputNotes(input, key, amount) {
+  return balanceNotes(input, key).map(note => ({...note, velocity:dynamicVelocity(note, amount)}));
+}
+const tempo = byId('tempo'), tempoSlider = byId('tempo-slider');
+const ticksPerBeat = 480;
+const ticksPerColumn = 120;
+const register = byId('register'), randomRhythm = byId('random-rhythm'), arp = byId('arp'), legato = byId('legato');
+function transformNotes(input, requested, amount) {
+  if (!input.length || (!requested && !amount)) return input;
+  let min = 127, max = 0;
+  for (const note of input) {
+    const pitch = 123 - note.y;
+    min = Math.min(min, pitch); max = Math.max(max, pitch);
+  }
+  const shift = Math.max(-min, Math.min(127 - max, requested));
+  const result = [];
+  for (const note of input) {
+    const moved = {...note, y:note.y-shift};
+    let hash = Math.imul(note.start+1, 0x9e3779b1) ^ Math.imul(note.y+1, 0x85ebca6b) ^ Math.imul(note.end+1, 0xc2b2ae35);
+    hash = Math.imul(hash ^ (hash >>> 16), 0x7feb352d);
+    hash = (hash ^ (hash >>> 15)) >>> 0;
+    const step = [480,240,160][hash % 3];
+    let start = Math.round(note.start * ticksPerColumn);
+    const end = Math.round(note.end * ticksPerColumn);
+    if (hash / 4294967296 < amount / 100 && end-start >= 2*step) {
+      while (start + step < end) {
+        result.push({...moved, start:start/ticksPerColumn, end:(start+step)/ticksPerColumn, split:true});
+        start += step;
+      }
+    }
+    result.push({...moved,start:start/ticksPerColumn});
+  }
+  return result;
+}
+function arpeggiate(input, amount) {
+  if (!amount) return input;
+  const groups = new Map(), result = [];
+  for (const note of input) {
+    const start = Math.round(note.start * ticksPerColumn);
+    if (!groups.has(start)) groups.set(start, []);
+    groups.get(start).push(note);
+  }
+  for (const [start, group] of groups) {
+    if (group.length === 1) { result.push(group[0]); continue; }
+    group.sort((a,b) => b.y-a.y);
+    const shortest = Math.min(...group.map(note => Math.round(note.end * ticksPerColumn) - start));
+    const spread = Math.max(0, Math.round(Math.min(ticksPerBeat, shortest * .8) * amount / 100));
+    const offsets = group.map((_, index) => Math.round(spread * index / (group.length - 1)));
+    group.forEach((note, index) => {
+      const onset = start + offsets[index];
+      const end = Math.round(note.end * ticksPerColumn);
+      const next = index + 1 < group.length ? start + offsets[index+1] : end;
+      const duration = Math.max(1, next - onset);
+      const gate = Math.round(end - (end - onset - duration) * amount / 100);
+      result.push({...note, start:onset/ticksPerColumn, end:Math.min(end,gate)/ticksPerColumn});
+    });
+  }
+  return result;
+}
+function extendLegato(input, amount) {
+  if (!amount) return input;
+  const strength = amount / 100;
+  const extension = Math.round(ticksPerBeat * (.5 * strength + 3.5 * strength ** 2));
+  const latest = Math.max(...input.map(note => Math.round(note.end * ticksPerColumn)));
+  const byVoice = new Map();
+  const result = input.map(note => ({...note}));
+  for (const note of result) {
+    const voice = note.y * 3 + Math.floor(note.color / 4);
+    if (!byVoice.has(voice)) byVoice.set(voice, []);
+    byVoice.get(voice).push(note);
+  }
+  for (const group of byVoice.values()) {
+    group.sort((a,b) => a.start-b.start);
+    group.forEach((note,index) => {
+      const end = Math.round(note.end * ticksPerColumn);
+      const next = index+1 < group.length ? Math.round(group[index+1].start * ticksPerColumn) : latest;
+      note.end = Math.max(end, Math.min(end+extension,next))/ticksPerColumn;
+    });
+  }
+  return result;
+}
+function performanceNotes() {
+  const shaped = transformNotes(sourceNotes, Number(register.value), Number(randomRhythm.value));
+  return extendLegato(arpeggiate(shaped, Number(arp.value)), Number(legato.value));
+}
+function updatePerformanceReadouts() {
+  const actual = notes.length ? Math.min(...sourceNotes.map(n => n.y))-Math.min(...notes.map(n => n.y)) : Number(register.value);
+  byId('register-value').textContent = actual > 0 ? '+'+actual : actual;
+  byId('random-value').textContent = randomRhythm.value + '%';
+  byId('arp-value').textContent = arp.value + '%';
+  byId('legato-value').textContent = legato.value + '%';
+}
+function updatePerformance() {
+  notes = performanceNotes();
+  updatePerformanceReadouts();
+  draw();
+  if (playback) playback.replaceNotes(notes);
+  if (notes.length) setStatus(mode === 'text' ? 'Текст' : '',notes.length,mode === 'image' ? imageFile?.name : undefined);
+  updateDiagnostics();
+}
+register.oninput = randomRhythm.oninput = arp.oninput = legato.oninput = updatePerformance;
+const releaseDate = 'v2 · 2026-12-04';
+const diagnosticEvents = [];
+function recordDiagnostic(label, error) {
+  diagnosticEvents.push(label + (error ? ': ' + (error.message || String(error)) : ''));
+  if (diagnosticEvents.length > 8) diagnosticEvents.shift();
+  updateDiagnostics();
+}
+function updateDiagnostics() {
+  const panel = byId('diagnostics');
+  if (panel.hidden) return;
+  panel.textContent = ['Build: '+releaseDate, 'Mode: '+mode, 'Sound: Grand piano / '+(playback ? 'playing' : previewLoading ? 'loading' : 'idle'),
+    'Notes: '+notes.length+' / voices: '+(playback?.voices.size ?? 0),
+    'Grid: '+canvas.width+' × '+canvas.height, 'Position: '+displayedColumn.toFixed(2), 'Video: '+(videoJob ? 'active' : 'idle'),
+    'BPM: '+readTempo()+' / Key: '+(tonal.value || 'original'), 'Volume: '+volume.value+'% ('+volumeDb(volumeGain(volume.value))+')', 'Reverb: '+reverb.value+'%', ...diagnosticEvents].join('\n');
+}
+const timeline = byId('timeline'), playhead = byId('playhead'), viewport = byId('roll-viewport');
+let selectedColumn = null, displayedColumn = 0;
+function showPlayhead(column) {
+  displayedColumn = column;
+  const {clientWidth:width,clientHeight:height} = viewport;
+  const scale = Math.min(width / 1280, height / 1024);
+  const drawWidth = 1280 * scale, drawHeight = 1024 * scale;
+  byId('timeline-wrap').style.width = drawWidth + 'px';
+  playhead.hidden = !notes.length;
+  timeline.disabled = !notes.length;
+  timeline.value = String(Math.round(column * ticksPerColumn));
+  playhead.style.left = ((width - drawWidth)/2 + Math.min(1,column/320)*drawWidth) + 'px';
+  playhead.style.top = ((height - drawHeight)/2) + 'px';
+  playhead.style.height = drawHeight + 'px';
+}
+function seekableColumn(column) {
+  const end = notes.reduce((latest,note) => Math.max(latest,note.end),0);
+  return Math.max(0, Math.min(column, end - 1/ticksPerColumn));
+}
+function initialColumn(ordered) {
+  return selectedColumn === null ? (ordered[0]?.start ?? 0) : seekableColumn(selectedColumn);
+}
+timeline.oninput = () => {
+  selectedColumn = seekableColumn(Number(timeline.value)/ticksPerColumn);
+  if (playback) playback.seek(selectedColumn);
+  else showPlayhead(selectedColumn);
+};
+window.addEventListener('keydown', event => {
+  const target = event.target;
+  if (event.code !== 'Space' || event.repeat || play.disabled ||
+      target?.isContentEditable || target?.closest?.('input,textarea,select,button,a')) return;
+  event.preventDefault();
+  play.onclick();
+});
+function readTempo() {
+  const value = Number(tempo.value);
+  return tempo.value.trim() && Number.isFinite(value)
+    ? Math.max(30, Math.min(300, Math.round(value)))
+    : 120;
+}
+function bpmAt(position) {
+  return Math.round(position <= 180
+    ? 30 + position * 90 / 180
+    : 120 + (position - 180));
+}
+function positionAt(bpm) {
+  return Math.round(bpm <= 120
+    ? (bpm - 30) * 2
+    : 180 + (bpm - 120));
+}
+function applyTempo(bpm, moveSlider) {
+  tempo.value = String(bpm);
+  if (moveSlider) tempoSlider.value = String(positionAt(bpm));
+  tempoSlider.setAttribute('aria-valuetext', bpm + ' BPM');
+  playback?.setTempo(bpm);
+  updateDiagnostics();
+}
+tempoSlider.oninput = () => applyTempo(bpmAt(Number(tempoSlider.value)), false);
+tempo.onchange = () => applyTempo(readTempo(), true);
+function midi(notes, bpm) {
+  const events = [];
+  for (const {start,end,y,color,velocity} of notes) {
+    const channel = Math.floor(color/4), pitch = 123-y;
+    events.push([Math.round(start*ticksPerColumn),144+channel,pitch,velocity],[Math.round(end*ticksPerColumn),128+channel,pitch,0]);
+  }
+  events.sort((a,b) => a[0]-b[0] || a[1]-b[1] || a[2]-b[2]);
+  const micros = Math.round(60000000 / bpm);
+  const track = [0,255,81,3,micros >>> 16,micros >>> 8 & 255,micros & 255];
+  let last = 0;
+  for (const [tick,status,pitch,velocity] of events) {
+    track.push(...vlq(tick-last),status,pitch,velocity);
+    last = tick;
+  }
+  track.push(0,255,47,0);
+  const size = track.length;
+  return Uint8Array.from([77,84,104,100,0,0,0,6,0,0,0,1,1,224,77,84,114,107,size>>>24,size>>>16&255,size>>>8&255,size&255,...track]);
+}
+let audio, playback, playRequest = 0;
+
+const grandSamples = new Map();
+const grandNames = ['C','Cs','D','Ds','E','F','Fs','G','Gs','A','As','B'];
+function grandRoot(pitch) {
+  return Math.min(108, Math.max(21, Math.round(pitch / 3) * 3));
+}
+function loadGrandSample(root) {
+  if (!grandSamples.has(root)) {
+    const filename = grandNames[root % 12] + (Math.floor(root / 12) - 1) + '.mp3';
+    const pending = fetch('https://tonejs.github.io/audio/salamander/' + filename, {
+      signal: AbortSignal.timeout(15000)
+    }).then(response => {
+      if (!response.ok) throw new Error('Sample unavailable');
+      return response.arrayBuffer();
+    }).then(bytes => audio.decodeAudioData(bytes)).catch(error => {
+      grandSamples.delete(root);
+      throw error;
+    });
+    grandSamples.set(root, pending);
+  }
+  return grandSamples.get(root);
+}
+let previewLoading = false;
+async function loadGrandBank(input) {
+  const roots = [...new Set(input.map(note => grandRoot(123 - note.y)))];
+  return new Map(await Promise.all(roots.map(async root => [root, await loadGrandSample(root)])));
+}
+function setGrandVoice(source,pitch,bank) {
+  let root = grandRoot(pitch);
+  if (!bank.has(root)) {
+    root = [...bank.keys()].reduce((nearest,key) => Math.abs(key-pitch) < Math.abs(nearest-pitch) ? key : nearest);
+  }
+  source.buffer = bank.get(root);
+  source.playbackRate.value = 2 ** ((pitch-root)/12);
+}
+function previewClock(time, bpm, firstColumn = 0) {
+  const rateFor = value => 1000000 / Math.round(60000000 / value) * ticksPerBeat / ticksPerColumn;
+  let position = firstColumn, last = time, rate = rateFor(bpm);
+  function at(now) { position += Math.max(0, now - last) * rate; last = now; return position; }
+  return {at, lookback(seconds) { return rate * seconds; }, seek(now, column) { last = now; position = column; }, setTempo(now, value) { at(now); rate = rateFor(value); }};
+}
+function stopPreview() {
+  playRequest++;
+  previewLoading = false;
+  if (playback) {
+    clearInterval(playback.timer);
+    playback.bus.disconnect();
+    playback.limiter.disconnect();
+    playback.master.disconnect();
+    playback.ceiling.disconnect();
+    playback.hall.dry.disconnect();
+    playback.hall.wet.disconnect();
+    playback.hall.hall.disconnect();
+    for (const voice of playback.voices.keys()) voice.stop();
+    playback = null;
+  }
+  play.textContent = translate('▶ Прослушать');
+}
+function volumeGain(percent) {
+  return Math.max(0, Math.min(200, Number(percent))) / 100;
+}
+function volumeDb(gain) {
+  if (!gain) return '−∞ dB';
+  const db = 20 * Math.log10(gain);
+  return (db > 0 ? '+' : '') + db.toFixed(1) + ' dB';
+}
+const ceilingCurve = Float32Array.from({length:2049},(_,i) => {
+  const x = (i-1024) / 1024;
+  const magnitude = Math.abs(x);
+  return magnitude <= .85 ? x : Math.sign(x)*(.85+.13*Math.tanh((magnitude-.85)/.13));
+});
+function connectOutput(context, master, gain) {
+  const ceiling = context.createWaveShaper();
+  ceiling.curve = gain > 1 ? ceilingCurve : null;
+  master.connect(ceiling);
+  ceiling.connect(context.destination);
+  return ceiling;
+}
+const reverb = byId('reverb');
+const hallSeconds = 3.2;
+function hallImpulse(context) {
+  const rate = context.sampleRate;
+  const length = Math.ceil(rate*hallSeconds);
+  const buffer = context.createBuffer(2,length,rate);
+  const delay = Math.round(rate*.025);
+  let seed = 3921;
+  for (let channel=0; channel<2; channel++) {
+    const data = buffer.getChannelData(channel);
+    let filtered = 0;
+    for (let frame=delay; frame<length; frame++) {
+      seed = (Math.imul(seed,1664525)+1013904223)>>>0;
+      const noise = seed/2147483648-1;
+      filtered += .31*(noise-filtered);
+      const age = (frame-delay)/rate;
+      const attack = Math.min(1,age/.028);
+      data[frame] = (.35*noise+.65*filtered)*attack*Math.exp(-age*2.35);
+    }
+  }
+  return buffer;
+}
+function reverbMix(amount) {
+  const mix = Math.max(0,Math.min(100,amount))/100;
+  return {dry:1-.37*mix, wet:1.55*mix};
+}
+function connectHall(context, input, output, amount) {
+  const dry = context.createGain(), wet = context.createGain(), hall = context.createConvolver();
+  hall.buffer = hallImpulse(context);
+  const mix = reverbMix(amount);
+  dry.gain.value = mix.dry; wet.gain.value = mix.wet;
+  input.connect(dry); dry.connect(output);
+  input.connect(hall); hall.connect(wet); wet.connect(output);
+  return {dry,wet,hall};
+}
+reverb.oninput = () => {
+  byId('reverb-value').textContent = reverb.value + '%';
+  updateDiagnostics();
+  if (!playback) return;
+  const mix = reverbMix(Number(reverb.value));
+  playback.hall.dry.gain.setTargetAtTime(mix.dry,audio.currentTime,.025);
+  playback.hall.wet.gain.setTargetAtTime(mix.wet,audio.currentTime,.025);
+};
+volume.oninput = () => {
+  const gain = volumeGain(volume.value);
+  const label = volume.value + '%';
+  byId('volume-value').textContent = label;
+  byId('volume-value').title = volumeDb(gain);
+  volume.setAttribute('aria-valuetext', label + ', ' + volumeDb(gain));
+  if (playback) {
+    const curve = gain > 1 ? ceilingCurve : null;
+    if (playback.boostEnabled !== (gain > 1)) {
+      playback.ceiling.curve = curve;
+      playback.boostEnabled = gain > 1;
+    }
+    playback.master.gain.setTargetAtTime(gain, audio.currentTime, 0.015);
+  }
+  updateDiagnostics();
+};
+play.onclick = async () => {
+  if (playback || previewLoading) { stopPreview(); return; }
+  const request = ++playRequest;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    audio ||= new Audio();
+    previewLoading = true;
+    play.textContent = translate('■ Остановить');
+    setStatus('Загружаю сэмплы рояля…');
+    updateDiagnostics();
+    await waitForExport(audio.resume(),new AbortController().signal,8000,'Audio startup');
+    if (request !== playRequest) return;
+    let samples;
+    try {
+      samples = await loadGrandBank(notes);
+    } catch (error) {
+      if (request !== playRequest) return;
+      stopPreview();
+      recordDiagnostic('Grand piano samples',error);
+      setStatus('Не удалось загрузить рояль. Проверь подключение к интернету.');
+      return;
+    }
+    if (request !== playRequest) return;
+    previewLoading = false;
+    setStatus(mode === 'text' ? 'Текст' : '',notes.length,mode === 'image' ? imageFile?.name : undefined);
+    const bus = audio.createGain();
+    const limiter = audio.createDynamicsCompressor();
+    bus.connect(limiter);
+    const master = audio.createGain();
+    master.gain.value = volumeGain(volume.value);
+    const hall = connectHall(audio,limiter,master,Number(reverb.value));
+    const ceiling = connectOutput(audio,master,master.gain.value);
+    let balanced = balanceNotes(notes, tonal.value);
+    let ordered = [...balanced].sort((a,b) => a.start-b.start);
+    const clock = previewClock(audio.currentTime, readTempo(), initialColumn(ordered));
+    let finish = Math.max(0, ...ordered.map(note => note.end));
+    const voices = new Map(), tails = new Map();
+    let index = 0, releaseUntil = 0, hallUntil = null;
+    function scheduleNotes() {
+      const now = audio.currentTime;
+      const column = clock.at(now);
+      showPlayhead(column);
+      for (const [voice, item] of tails) {
+        if (column < item.end) continue;
+        item.envelope.gain.setTargetAtTime(0, now, .025);
+        releaseUntil = now + .13;
+        voice.stop(releaseUntil);
+        tails.delete(voice);
+      }
+      while (index < ordered.length && ordered[index].start <= column) {
+        const note = ordered[index++];
+        if (note.end <= column && column - note.start > clock.lookback(.05)) continue;
+        const voice = audio.createBufferSource(), envelope = audio.createGain();
+        const level = audio.createGain(), pitch = 123 - note.y;
+        setGrandVoice(voice,pitch,playback.samples);
+        level.gain.value = dynamicVelocity(note, Number(dynamics.value)) / 127;
+        envelope.gain.setValueAtTime(0, now);
+        envelope.gain.linearRampToValueAtTime(.105, now + .006);
+        voice.connect(envelope);
+        envelope.connect(level);
+        level.connect(bus);
+        voices.set(voice, {note, level});
+        tails.set(voice, {end:note.end, envelope});
+        voice.onended = () => {
+          voices.delete(voice); tails.delete(voice);
+          voice.disconnect(); envelope.disconnect(); level.disconnect();
+        };
+        voice.start(now);
+      }
+      if (column >= finish && now >= releaseUntil && voices.size === 0) {
+        if (hallUntil === null) hallUntil = now + (Number(reverb.value) ? hallSeconds : 0);
+        if (now >= hallUntil) stopPreview();
+      } else {
+        hallUntil = null;
+      }
+      updateDiagnostics();
+    }
+    function schedule() {
+      try {
+        scheduleNotes();
+      } catch (error) {
+        stopPreview();
+        recordDiagnostic('Playback scheduler', error);
+        setStatus('Не удалось запустить звук в этом браузере.');
+      }
+    }
+    function seek(column) {
+      const now = audio.currentTime;
+      for (const voice of voices.keys()) voice.stop(now);
+      tails.clear();
+      releaseUntil = 0;
+      hallUntil = null;
+      clock.seek(now, column);
+      ordered = balanced.filter(note => note.end > column).sort((a,b) => a.start-b.start);
+      index = 0;
+      schedule();
+    }
+    function replaceNotes(input) {
+      const current = playback;
+      const now = audio.currentTime;
+      const column = clock.at(now);
+      showPlayhead(column);
+      for (const [voice, item] of tails) {
+        item.envelope.gain.setTargetAtTime(0, now, .012);
+        voice.stop(now + .06);
+      }
+      tails.clear();
+      releaseUntil = now + .06;
+      balanced = balanceNotes(input, tonal.value);
+      current.balanced = balanced;
+      ordered = balanced.filter(note => note.end > column).sort((a,b) => a.start-b.start);
+      finish = Math.max(0, ...balanced.map(note => note.end));
+      index = 0;
+      loadGrandBank(input).then(bank => {
+        if (playback === current) for (const [root, sample] of bank) current.samples.set(root, sample);
+      }).catch(error => { if (playback === current) recordDiagnostic('Grand piano register',error); });
+      schedule();
+    }
+    playback = {bus, limiter, master, ceiling, hall, boostEnabled:master.gain.value > 1, voices, balanced, samples, replaceNotes, seek,
+      setTempo:value => clock.setTempo(audio.currentTime, value),
+      timer:setInterval(schedule, 12)};
+    play.textContent = translate('■ Остановить');
+    schedule();
+  } catch (error) {
+    if (request !== playRequest) return;
+    stopPreview();
+    recordDiagnostic('Audio start', error);
+    setStatus('Не удалось запустить звук в этом браузере.');
+  }
+};
+const textInput = byId('midi-text');
+const textSize = byId('text-size');
+const textWeight = byId('text-weight');
+let mode = 'image', imageFile;
+function clearRoll(message) {
+  selectedColumn = null;
+  notes = sourceNotes = [];
+  draw();
+  save.disabled = play.disabled = true;
+  setStatus(message);
+}
+function renderText(keepPlaying = false) {
+  if (!keepPlaying) { selectedColumn = null; stopPreview(); }
+  const text = textInput.value.trim();
+  byId('text-size-value').textContent = textSize.value;
+  byId('text-weight-value').textContent = textWeight.value;
+  if (!text) { clearRoll('Введи текст для MIDI'); return; }
+  const lines = text.split(/\r?\n/);
+  const width = 320, height = 120;
+  const sample = document.createElement('canvas');
+  sample.width = width;
+  sample.height = height;
+  const ctx = sample.getContext('2d', {willReadFrequently:true});
+  const weight = Number(textWeight.value) * 100;
+  const requested = Number(textSize.value);
+  const font = size => weight + ' ' + size + 'px Arial, sans-serif';
+  ctx.font = font(requested);
+  const widest = Math.max(1, ...lines.map(line => ctx.measureText(line).width));
+  const size = Math.min(requested, requested * (width - 16) / widest, (height - 12) / (lines.length * 1.08));
+  ctx.font = font(size);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  // Add a small stroke for continuous control between available font weights.
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 0.1 + Number(textWeight.value) * 0.22;
+  const step = size * 1.08;
+  lines.forEach((line, i) => {
+    const y = height / 2 + (i - (lines.length - 1) / 2) * step;
+    ctx.strokeText(line, width / 2, y);
+    ctx.fillText(line, width / 2, y);
+  });
+  const pixels = ctx.getImageData(0, 0, width, height).data;
+  for (let i = 3; i < pixels.length; i += 4) pixels[i] = pixels[i] >= 128 ? 255 : 0;
+  sourceNotes = convert(pixels,width,height); notes = performanceNotes();
+  name = 'gaity-text';
+  draw(width, height);
+  save.disabled = play.disabled = !notes.length;
+  setStatus('Текст', notes.length);
+  if (keepPlaying && playback) playback.replaceNotes(notes);
+}
+function setMode(next, restoreImage = true) {
+  if (next === mode) return;
+  revision++;
+  stopPreview();
+  mode = next;
+  const isText = mode === 'text';
+  byId('image-mode').setAttribute('aria-pressed', String(!isText));
+  byId('text-mode').setAttribute('aria-pressed', String(isText));
+  byId('text-panel').hidden = !isText;
+  drop.hidden = isText;
+  if (isText) {
+    renderText();
+    textInput.focus();
+  } else {
+    clearRoll('Загрузи изображение');
+    if (restoreImage && imageFile) load(imageFile);
+  }
+}
+byId('image-mode').onclick = () => setMode('image');
+byId('text-mode').onclick = () => setMode('text');
+for (const control of [textInput, textSize, textWeight]) {
+  control.oninput = () => { if (mode === 'text') renderText(control !== textInput); };
+}
+byId('open').onclick = () => input.click();
+input.onchange = () => { load(input.files[0]); input.value=''; };
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+drop.ondragover = () => drop.classList.add('active');
+drop.ondragleave = () => drop.classList.remove('active');
+drop.ondrop = e => { drop.classList.remove('active'); load(e.dataTransfer.files[0]); };
+save.onclick = () => {
+  const url = URL.createObjectURL(new Blob([midi(outputNotes(notes, tonal.value, Number(dynamics.value)), readTempo())], {type:'audio/midi'}));
+  const link = document.createElement('a');
+  link.href = url; link.download = name + '.mid'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+function encodeWav(buffer) {
+  const channels = buffer.numberOfChannels;
+  const bytes = new ArrayBuffer(44 + buffer.length * channels * 2);
+  const view = new DataView(bytes);
+  const tag = (offset, text) => [...text].forEach((letter,i) => view.setUint8(offset+i,letter.charCodeAt(0)));
+  tag(0,'RIFF'); view.setUint32(4,bytes.byteLength-8,true);
+  tag(8,'WAVE'); tag(12,'fmt '); view.setUint32(16,16,true);
+  view.setUint16(20,1,true); view.setUint16(22,channels,true);
+  view.setUint32(24,buffer.sampleRate,true); view.setUint32(28,buffer.sampleRate*channels*2,true);
+  view.setUint16(32,channels*2,true); view.setUint16(34,16,true);
+  tag(36,'data'); view.setUint32(40,bytes.byteLength-44,true);
+  const samples = Array.from({length:channels},(_,i) => buffer.getChannelData(i));
+  for (let frame=0; frame<buffer.length; frame++) {
+    for (let channel=0; channel<channels; channel++) {
+      const value = Math.max(-1,Math.min(1,samples[channel][frame]));
+      view.setInt16(44+2*(frame*channels+channel),Math.round(value*(value<0?32768:32767)),true);
+    }
+  }
+  return bytes;
+}
+async function renderAudio(sequence, settings) {
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  audio ||= new Audio();
+  const bank = await loadGrandBank(sequence);
+  const rate = 44100;
+  const secondsPerColumn = Math.round(60000000 / settings.bpm) / 1000000 * ticksPerColumn / ticksPerBeat;
+  const origin = sequence.reduce((first,note) => Math.min(first,note.start),Infinity);
+  const end = sequence.reduce((last,note) => Math.max(last,note.end),origin);
+  const duration = (end-origin)*secondsPerColumn + (settings.reverb ? hallSeconds+.2 : 1.6);
+  const offline = new Offline(2,Math.ceil(duration*rate),rate);
+  const limiter = offline.createDynamicsCompressor();
+  const master = offline.createGain();
+  master.gain.value = settings.volume;
+  connectHall(offline,limiter,master,settings.reverb); connectOutput(offline,master,settings.volume);
+  for (const note of sequence) {
+    const source = offline.createBufferSource(), gain = offline.createGain();
+    const pitch = 123-note.y;
+    const start = (note.start-origin)*secondsPerColumn;
+    const endTime = (note.end-origin)*secondsPerColumn;
+    setGrandVoice(source,pitch,bank);
+    const peak = .105*note.velocity/127;
+    gain.gain.setValueAtTime(0,start);
+    const attackEnd = Math.min(start+.006,endTime);
+    gain.gain.linearRampToValueAtTime(peak,attackEnd);
+    source.connect(gain); gain.connect(limiter);
+    source.start(start);
+    gain.gain.setTargetAtTime(0,endTime,.025);
+    source.stop(endTime+.13);
+  }
+  const rendered = await offline.startRendering();
+  return {rendered, origin, end, secondsPerColumn};
+}
+const saveWav = byId('save-wav');
+saveWav.onclick = async () => {
+  if (!notes.length) { setStatus('Сначала добавь изображение или текст.'); return; }
+  const sequence = outputNotes(notes,tonal.value,Number(dynamics.value));
+  const filename = name + '.wav';
+  const settings = {bpm:readTempo(),volume:volumeGain(volume.value),reverb:Number(reverb.value)};
+  saveWav.disabled = true;
+  setStatus('Подготавливаю WAV…');
+  try {
+    const {rendered} = await waitForExport(renderAudio(sequence,settings),new AbortController().signal,60000,'WAV audio rendering');
+    const url = URL.createObjectURL(new Blob([encodeWav(rendered)],{type:'audio/wav'}));
+    const link = document.createElement('a');
+    link.href=url; link.download=filename; link.click();
+    setTimeout(() => URL.revokeObjectURL(url),2000);
+    setStatus('WAV готов.');
+  } catch (error) {
+    recordDiagnostic('WAV export',error);
+    setStatus(error.name === 'TimeoutError' ? 'Создание WAV заняло слишком много времени. Попробуй ещё раз.' : 'Не удалось создать WAV.');
+  } finally { saveWav.disabled=false; }
+};
+function videoFormats(Recorder) {
+  return [
+    {mime:'video/webm;codecs=vp8,opus', extension:'webm'},
+    {mime:'video/webm', extension:'webm'},
+    {mime:'video/mp4;codecs=avc1.42001f,mp4a.40.2', extension:'mp4'},
+    {mime:'video/mp4', extension:'mp4'}
+  ].filter(format => Recorder?.isTypeSupported?.(format.mime));
+}
+function videoCursor(seconds, origin, secondsPerColumn, width, end = 320) {
+  return Math.max(0, Math.min(width-2, Math.min(end,origin+Math.max(0,seconds)/secondsPerColumn)*width/320));
+}
+function waitForExport(promise, signal, milliseconds, stage) {
+  return new Promise((resolve,reject) => {
+    if (signal.aborted) { reject(new DOMException('Video canceled','AbortError')); return; }
+    function finish(callback, value) {
+      clearTimeout(timer);
+      signal.removeEventListener('abort',abort);
+      callback(value);
+    }
+    const abort = () => finish(reject,new DOMException('Video canceled','AbortError'));
+    const timer = setTimeout(() => finish(reject,new DOMException(stage,'TimeoutError')),milliseconds);
+    signal.addEventListener('abort',abort,{once:true});
+    Promise.resolve(promise).then(value => finish(resolve,value),error => finish(reject,error));
+  });
+}
+const saveVideo = byId('save-video'), cancelVideo = byId('cancel-video');
+let videoJob;
+cancelVideo.onclick = () => videoJob?.abort();
+saveVideo.onclick = async () => {
+  if (videoJob) return;
+  if (!notes.length) { setStatus('Сначала добавь изображение или текст.'); return; }
+  const formats = videoFormats(window.MediaRecorder);
+  const frame = document.createElement('canvas');
+  if (!formats.length || !frame.captureStream) { setStatus('Браузер не поддерживает запись видео.'); return; }
+  const job = new AbortController();
+  videoJob = job;
+  const sequence = outputNotes(notes,tonal.value,Number(dynamics.value));
+  const filename = name;
+  const settings = {bpm:readTempo(),volume:volumeGain(volume.value),reverb:Number(reverb.value)};
+  let stream, source, recorder, animation, destination, format;
+  let stage = 'Preparing canvas', hiddenDuringRecording = false;
+  function onVisibilityChange() {
+    if (document.visibilityState !== 'hidden' || stage !== 'Recording video') return;
+    hiddenDuringRecording = true;
+    job.abort();
+  }
+  document.addEventListener('visibilitychange',onVisibilityChange);
+  saveVideo.disabled = true;
+  updateDiagnostics();
+  cancelVideo.hidden = false;
+  setStatus('Подготавливаю видео…');
+  try {
+    const still = document.createElement('canvas');
+    still.width = frame.width = canvas.width;
+    still.height = frame.height = canvas.height;
+    still.getContext('2d').drawImage(canvas,0,0);
+    const ctx = frame.getContext('2d');
+    stage = 'Starting audio';
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    audio ||= new Audio();
+    await waitForExport(audio.resume(),job.signal,8000,stage);
+    stage = 'Rendering audio';
+    const {rendered,origin,end,secondsPerColumn} = await waitForExport(renderAudio(sequence,settings),job.signal,60000,stage);
+    stage = 'Starting recorder';
+    destination = audio.createMediaStreamDestination();
+    source = audio.createBufferSource();
+    source.buffer = rendered;
+    source.connect(destination);
+    let startTime = audio.currentTime;
+    function drawFrame() {
+      ctx.drawImage(still,0,0);
+      ctx.fillStyle = '#70dfd2';
+      ctx.fillRect(videoCursor(audio.currentTime-startTime,origin,secondsPerColumn,frame.width,end),0,3,frame.height);
+    }
+    drawFrame();
+    stream = frame.captureStream(30);
+    for (const track of destination.stream.getAudioTracks()) stream.addTrack(track);
+    let recording;
+    for (const candidate of formats) {
+      try {
+        const trial = new window.MediaRecorder(stream,{mimeType:candidate.mime,videoBitsPerSecond:4000000});
+        const chunks = [];
+        const completed = new Promise((resolve,reject) => {
+          trial.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+          trial.onerror = event => reject(event.error || new Error('Video recorder failed'));
+          trial.onstop = () => resolve(new Blob(chunks,{type:trial.mimeType || candidate.mime}));
+        });
+        trial.start(250);
+        recorder = trial;
+        recording = completed;
+        format = candidate;
+        break;
+      } catch (error) {
+        recordDiagnostic('Recorder format '+candidate.mime,error);
+      }
+    }
+    if (!recorder) throw new Error('No recorder could start');
+    stage = 'Recording video';
+    onVisibilityChange();
+    if (job.signal.aborted) throw new DOMException('Tab hidden','AbortError');
+    const duration = rendered.length/rendered.sampleRate;
+    const finalVideo = waitForExport(recording,job.signal,(duration+12)*1000,stage);
+    finalVideo.catch(() => {});
+    source.onended = () => { if (recorder.state === 'recording') recorder.stop(); };
+    startTime = audio.currentTime + .07;
+    source.start(startTime);
+    let lastSecond = -1;
+    function animate() {
+      if (job.signal.aborted) return;
+      drawFrame();
+      const elapsed = Math.max(0, audio.currentTime-startTime);
+      const second = Math.floor(elapsed);
+      if (second !== lastSecond) {
+        lastSecond = second;
+        setStatus('Записываю видео…',undefined);
+        byId('status').append(' '+Math.min(second,Math.ceil(duration))+' / '+Math.ceil(duration)+' s');
+      }
+      animation = requestAnimationFrame(animate);
+    }
+    animate();
+    const blob = await finalVideo;
+    if (!blob.size) throw new Error('Empty video');
+    stage = 'Saving video';
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href=url; link.download=filename+'.'+format.extension; link.click();
+    setTimeout(() => URL.revokeObjectURL(url),2000);
+    setStatus('Видео готово.');
+  } catch (error) {
+    if (hiddenDuringRecording) {
+      recordDiagnostic('Video: tab hidden during recording');
+      setStatus('Запись прервана: вкладка была скрыта. Запусти экспорт снова и оставь вкладку открытой.');
+    } else if (error.name === 'AbortError') setStatus('Экспорт видео отменён.');
+    else {
+      recordDiagnostic('Video: '+stage,error);
+      setStatus(error.name === 'TimeoutError' ? 'Слишком долго создаётся видео.' : 'Не удалось создать видео.');
+    }
+  } finally {
+    document.removeEventListener('visibilitychange',onVisibilityChange);
+    if (animation !== undefined) cancelAnimationFrame(animation);
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch {} }
+    if (source) { source.onended = null; try { source.stop(); } catch {} source.disconnect(); }
+    const tracks = new Set([...(stream?.getTracks() ?? []),...(destination?.stream.getTracks() ?? [])]);
+    for (const track of tracks) track.stop();
+    videoJob = null;
+    saveVideo.disabled = false;
+    updateDiagnostics();
+    cancelVideo.hidden = true;
+  }
+};
+function randomizeSettings(random = Math.random) {
+  const integer = (low, high) => low + Math.floor(random()*(high-low+1));
+  const options = Array.from(tonal.options).filter(option => option.value);
+  if (options.length) tonal.value = options[integer(0,options.length-1)].value;
+  register.value = String(integer(-12,12));
+  randomRhythm.value = String(integer(0,45));
+  arp.value = String(integer(0,75));
+  dynamics.value = String(integer(0,100));
+  byId('dynamics-value').textContent = dynamics.value + '%';
+  applyTempo(integer(60,180),true);
+  if (mode === 'text') {
+    textSize.value = String(integer(40,90));
+    textWeight.value = String(integer(2,9));
+    renderText(true);
+    updatePerformanceReadouts();
+  } else {
+    updatePerformance();
+  }
+}
+byId('roll-dice').onclick = () => randomizeSettings();
+setupLanguage();
+byId('diagnostics').hidden = !new URLSearchParams(location.search).has('debug');
+draw(); updateDiagnostics();
+window.addEventListener('error', event => recordDiagnostic('Browser error', event.error || event.message));
+window.addEventListener('unhandledrejection', event => recordDiagnostic('Rejected promise', event.reason));
+if (window.ResizeObserver) new ResizeObserver(() => showPlayhead(displayedColumn)).observe(viewport);
+</script></html>
+
+
+
+
+
