@@ -24,4 +24,6 @@ The interface supports English and Russian. Images are processed in the browser.
 - Настрой темп, регистр, динамику, тональность и лад. Есть блюзовые гаммы и пентатоники, а также арпеджиатор, легато и случайный ритм. 🎲 подбирает настройки, сохраняя громкость и легато.
 - Скачай MIDI для секвенсора, стерео WAV или видео с движущимся курсором. Для записи видео оставь вкладку открытой до скачивания.
 
+**Created by / Идея и разработка** — [GaityMan on YouTube](https://www.youtube.com/@GaityMan) · [Instagram](https://www.instagram.com/roma_a_roma/).
+
 Grand piano recordings: [Salamander Grand Piano](https://sfzinstruments.github.io/pianos/salamander/) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
