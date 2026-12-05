@@ -1462,6 +1462,7 @@ function connectHall(context, input, output, amount) {
 }
 reverb.oninput = () => {
   byId('reverb-value').textContent = reverb.value + '%';
+  refreshManualPiano();
   updateDiagnostics();
   if (!playback) return;
   const mix = reverbMix(Number(reverb.value));
@@ -2040,14 +2041,17 @@ async function randomizeSettings(random = Math.random) {
   if (options.length) {
     tonal.value = options[integer(0,options.length-1)].value;
     tonic.value = String(integer(0,tonicNames.length-1));
-    updateScaleMenu();
-    updateKeyboardScale();
   }
   register.value = String(integer(-12,12));
   randomRhythm.value = String(integer(0,45));
   arp.value = String(integer(0,75));
   dynamics.value = String(integer(0,100));
+  expression.value = String(integer(0,100));
+  expression.oninput();
+  reverb.value = String(integer(0,100));
+  reverb.oninput();
   byId('dynamics-value').textContent = dynamics.value + '%';
+  tonal.onchange();
   applyTempo(integer(60,180),true);
   if (mode === 'text') {
     textSize.value = String(integer(40,90));
