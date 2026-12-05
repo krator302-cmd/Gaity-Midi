@@ -602,12 +602,16 @@ function balanceNotes(input, key) {
   const accents = new Map();
   for (const note of result) {
     const pitchClass = (123 - note.y - Number(tonic) + 12) % 12;
+    if (!scale.has(pitchClass)) {
+      note.velocity = 0;
+      continue;
+    }
     if (triad.has(pitchClass)) {
       const voices = accents.get(note.start) || [];
       voices.push(note);
       accents.set(note.start, voices);
     }
-    note.velocity = Math.max(1, Math.round(note.velocity * (character.has(pitchClass) ? .45 : scale.has(pitchClass) ? .22 : .055)));
+    note.velocity = Math.max(1, Math.round(note.velocity * (character.has(pitchClass) ? .45 : .22)));
   }
   for (const voices of accents.values()) {
     voices.sort((a,b) => a.y-b.y);
@@ -639,7 +643,7 @@ dynamics.oninput = () => {
   refreshVoiceLevels();
 };
 function dynamicVelocity(note, amount) {
-    if (!amount) return note.velocity;
+    if (!amount || !note.velocity) return note.velocity;
     // Stable variation keeps preview and export in agreement.
     let hash = Math.imul(note.start + 1, 0x9e3779b1) ^
       Math.imul(note.end + 1, 0x85ebca6b) ^ Math.imul(note.y + 1, 0xc2b2ae35);
@@ -764,11 +768,15 @@ function recordDiagnostic(label, error) {
 function updateDiagnostics() {
   const panel = byId('diagnostics');
   if (panel.hidden) return;
+  const [scaleId, root] = selectedKey().split(':');
+  const scale = modes[scaleId]?.scale;
+  const allowed = scale ? notes.reduce((count,note) =>
+    count + Number(scale.has((123-note.y-Number(root)+12)%12)),0) : notes.length;
   panel.textContent = ['Build: '+releaseDate, 'Mode: '+mode, 'Sound: Grand piano / '+(playback ? 'playing' : previewLoading ? 'loading' : 'idle'),
     'Scale menu: '+(scaleMenu.matches(':popover-open') ? 'open / '+(scaleGroups[activeScaleGroup]?.[0] || 'no group') : 'closed'),
     'Font: '+activeFont+' / erased notes: '+erasedNotes.size,
     'Preview: samples '+previewTiming.samples+' ms / startup '+previewTiming.start+' ms / max tick gap '+previewTiming.gap+' ms / late '+previewTiming.late+' / skipped '+previewTiming.skipped,
-    'Notes: '+notes.length+' / voices: '+(playback?.voices.size ?? 0),
+    'Notes: '+notes.length+' / in scale: '+allowed+' / muted: '+(notes.length-allowed)+' / voices: '+(playback?.voices.size ?? 0),
     'Grid: '+canvas.width+' × '+canvas.height+' / zoom '+Math.round(rollZoom*100)+'% / selected '+selectedNotes.size, 'Position: '+displayedColumn.toFixed(2), 'Video: '+(videoJob ? 'active' : 'idle'),
     'BPM: '+readTempo()+' / Tonic: '+(tonic.options[Number(tonic.value)]?.textContent || tonicNames[0])+' / Key: '+(selectedKey() || 'original'), 'Volume: '+volume.value+'% ('+volumeDb(volumeGain(volume.value))+')', 'Reverb: '+reverb.value+'% / Expression: '+expression.value+'%', 'Flow Note: '+(flowNote.checked ? 'on' : 'off')+' / trails: '+glowHits.size, ...diagnosticEvents].join('\n');
 }
@@ -1234,6 +1242,7 @@ tempo.onchange = () => applyTempo(readTempo(), true);
 function midi(notes, bpm) {
   const events = [];
   for (const {start,end,y,color,velocity} of notes) {
+    if (!velocity) continue;
     const channel = Math.floor(color/4), pitch = 123-y;
     events.push([Math.round(start*ticksPerColumn),144+channel,pitch,velocity],[Math.round(end*ticksPerColumn),128+channel,pitch,0]);
   }
@@ -1356,7 +1365,7 @@ function paintKeyboard(ctx,width,height,active,scalePitches) {
   }
 }
 function soundingPitches(voices) {
-  return Array.from(voices.values(),({note})=>123-note.y);
+  return Array.from(voices.values()).filter(({note}) => note.velocity > 0).map(({note}) => 123-note.y);
 }
 function stopPreview() {
   drawKeyboard();
@@ -1556,7 +1565,7 @@ play.onclick = async () => {
           voice.disconnect(); envelope.disconnect(); level.disconnect();
         };
         voice.start(now);
-        flashNote(pitch);
+        if (note.velocity) flashNote(pitch);
       }
       if (column >= finish && now >= releaseUntil && voices.size === 0) {
         if (hallUntil === null) hallUntil = now + (Number(reverb.value) ? hallSeconds : 0);
@@ -1771,7 +1780,7 @@ async function renderAudio(sequence, settings) {
   const Audio = window.AudioContext || window.webkitAudioContext;
   const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   audio ||= new Audio();
-  const bank = await loadGrandBank(sequence);
+  const bank = await loadGrandBank(sequence.filter(note => note.velocity > 0));
   const rate = 44100;
   const secondsPerColumn = Math.round(60000000 / settings.bpm) / 1000000 * ticksPerColumn / ticksPerBeat;
   const origin = sequence.reduce((first,note) => Math.min(first,note.start),Infinity);
@@ -1783,6 +1792,7 @@ async function renderAudio(sequence, settings) {
   master.gain.value = settings.volume;
   connectHall(offline,limiter,master,settings.reverb); connectOutput(offline,master,settings.volume);
   for (const note of sequence) {
+    if (!note.velocity) continue;
     const source = offline.createBufferSource(), gain = offline.createGain();
     const pitch = 123-note.y;
     const start = (note.start-origin)*secondsPerColumn;

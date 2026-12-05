@@ -6,6 +6,8 @@ Gaity-Midi v2 turns typed text and PNG or JPG images into editable notes in a pi
 
 ![Gaity-Midi interface showing image import, piano roll, playback, and export controls](./gaity-midi-preview.png)
 
+![Gaity-Midi converting a portrait into notes in the Piano Roll](./gaity-midi-portrait-demo.png)
+
 ## Quick start
 
 1. **Import an image** or enter a phrase in the **Text** tab. Adjust text size and weight in Text mode.
